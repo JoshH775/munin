@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { Message, ChannelType, Client, type OmitPartialGroupDMChannel } from 'discord.js'
 import { turn, verify } from '../ai'
+import { assemblePrompt } from '../ai/prompt'
 import {
   tavilySearchTool,
   tavilyExtractTool,
@@ -33,11 +32,6 @@ import { dayjs } from '../time'
 import { splitForDiscord, postToolBreadcrumb } from './utils'
 import { log } from '../logger'
 
-const persona = readFileSync(
-  fileURLToPath(new URL('../../system.md', import.meta.url)),
-  'utf8',
-).trim()
-
 export async function messageHandler(
   client: Client,
   message: OmitPartialGroupDMChannel<Message<boolean>>,
@@ -63,7 +57,7 @@ export async function messageHandler(
 
     const [history, settings, memory, app] = await Promise.all([
       getConversation({ channelId }),
-      resolveSettings(channelId, parentChannelId),
+      resolveSettings(channelId),
       resolveMemory(channelId, parentChannelId),
       getAppSettings(),
     ])
@@ -99,22 +93,6 @@ export async function messageHandler(
       createThreadTool(message.guild),
       channelTreeTool(client, message.guild),
     ]
-    const parent = message.channel.isThread() ? message.channel.parent : null
-    // A thread has no topic of its own, so it shows its parent's.
-    const topicOwner = parent ?? message.channel
-    const topic = 'topic' in topicOwner ? topicOwner.topic : null
-    const systemSuffix = [
-      `The current date and time is ${dayjs(message.createdAt).tz().format('dddd D MMMM YYYY HH:mm')}, London time.`,
-      message.channel.isThread()
-        ? `You are in ${message.channel.name} (id ${channelId}), a thread of #${parent?.name ?? 'unknown'} (id ${parentChannelId}).`
-        : `You are in #${message.channel.name} (id ${channelId}).`,
-      topic && `The channel topic is "${topic}".`,
-      settings.ephemeral &&
-        "This channel is ephemeral: its messages are deleted at 4am each night, but your notes on what's said here are kept like any other channel's.",
-      memory.trim() && `<memory>\n${memory}\n</memory>`,
-    ]
-      .filter(Boolean)
-      .join('\n\n')
     // Tools used since the last breadcrumb; postToolBreadcrumb posts and clears it.
     const used = new Map<string, number>()
     const turnStart = Date.now()
@@ -125,11 +103,16 @@ export async function messageHandler(
       typing = null
     }
     const { usage, truncated, rounds } = await turn({
-      messages: transcript,
+      ...assemblePrompt({
+        channel: message.channel,
+        parent: message.channel.isThread() ? message.channel.parent : null,
+        ephemeral: settings.ephemeral,
+        memory,
+        transcript,
+        now: dayjs(message.createdAt),
+      }),
       model: app.chat_model,
       effort: app.effort,
-      system: persona,
-      systemSuffix,
       verify,
       onRoundStart: () => {
         stopTyping() // never stack two intervals across rounds
