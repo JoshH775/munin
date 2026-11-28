@@ -1,6 +1,6 @@
 import { Message, ChannelType, Client, type OmitPartialGroupDMChannel } from 'discord.js'
 import { turn, verify } from '../ai'
-import { assemblePrompt } from '../ai/prompt'
+import { assembleContext } from '../ai/context'
 import {
   tavilySearchTool,
   tavilyExtractTool,
@@ -103,7 +103,7 @@ export async function messageHandler(
       typing = null
     }
     const { usage, truncated, rounds } = await turn({
-      ...assemblePrompt({
+      ...assembleContext({
         channel: message.channel,
         parent: message.channel.isThread() ? message.channel.parent : null,
         ephemeral: settings.ephemeral,

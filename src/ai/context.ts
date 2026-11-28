@@ -11,13 +11,14 @@ const persona = readFileSync(
 
 type ChannelInfo = { id: string; name: string }
 
-export function assemblePrompt(p: {
+export function assembleContext(p: {
   channel: ChannelInfo
   parent?: ChannelInfo | null // set when the channel is a thread
   ephemeral?: boolean
   memory: string
   transcript: OpenAI.ChatCompletionMessageParam[]
   now: Dayjs
+  system?: string // defaults to system.md
 }): Pick<TurnParams, 'system' | 'systemSuffix' | 'messages'> {
   const systemSuffix = [
     p.parent
@@ -30,7 +31,7 @@ export function assemblePrompt(p: {
     .filter(Boolean)
     .join('\n\n')
   return {
-    system: persona,
+    system: p.system ?? persona,
     systemSuffix,
     // the clock goes after the history so the cached prefix doesn't change every minute
     messages: [
