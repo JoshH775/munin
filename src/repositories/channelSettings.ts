@@ -7,23 +7,16 @@ export type ChannelSettings = {
   ephemeral: boolean
 }
 
-export async function resolveSettings(
-  channelId: string,
-  parentChannelId: string | null,
-): Promise<ChannelSettings> {
-  const ids = [channelId, parentChannelId].filter((id): id is string => id !== null)
-  const rows = await db
+export async function resolveSettings(channelId: string): Promise<ChannelSettings> {
+  const own = await db
     .selectFrom('channel_settings')
     .selectAll()
-    .where('channel_id', 'in', ids)
-    .execute()
-
-  const own = rows.find((r) => r.channel_id === channelId)
-  const parent = parentChannelId ? rows.find((r) => r.channel_id === parentChannelId) : undefined
+    .where('channel_id', '=', channelId)
+    .executeTakeFirst()
 
   return {
     enabled: !own?.muted,
-    ephemeral: !!(own?.ephemeral || parent?.ephemeral),
+    ephemeral: !!own?.ephemeral,
   }
 }
 

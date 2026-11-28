@@ -78,11 +78,7 @@ export async function handleConfigInteraction(
 
   // No options → view the app defaults plus this channel's state.
   if (model === null && effort === null) {
-    const parentChannelId = interaction.channel?.isThread() ? interaction.channel.parentId : null
-    const [app, s] = await Promise.all([
-      getAppSettings(),
-      resolveSettings(interaction.channelId, parentChannelId),
-    ])
+    const [app, s] = await Promise.all([getAppSettings(), resolveSettings(interaction.channelId)])
     const embed = new EmbedBuilder()
       .setTitle('Settings')
       .setColor(0x1e2547)
