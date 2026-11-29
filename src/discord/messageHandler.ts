@@ -1,26 +1,7 @@
 import { Message, ChannelType, Client, type OmitPartialGroupDMChannel } from 'discord.js'
 import { turn, verify } from '../ai'
 import { assembleContext } from '../ai/context'
-import {
-  tavilySearchTool,
-  tavilyExtractTool,
-  createReminderTool,
-  deleteReminderTool,
-  listRemindersTool,
-  channelTreeTool,
-  createChannelTool,
-  createThreadTool,
-  deleteCategoryTool,
-  setChannelCategoryTool,
-  renameCategoryTool,
-  editChannelTool,
-  postMessageTool,
-  editMessageTool,
-  pinMessageTool,
-  searchMessagesTool,
-  toolLogTool,
-  platesTools,
-} from '../ai/tools'
+import { chatTools } from '../ai/tools'
 import { resolveSettings } from '../repositories/channelSettings'
 import { resolveMemory } from '../repositories/memory'
 import { getAppSettings } from '../repositories/appSettings'
@@ -73,26 +54,13 @@ export async function messageHandler(
       if (m.user_id === client.user!.id) continue
       for (const url of findUrls(m.content)) trustedUrls.add(url)
     }
-    const tools = [
-      tavilySearchTool(trustedUrls),
-      tavilyExtractTool(trustedUrls),
-      createReminderTool(client, message.author.id),
-      deleteReminderTool(),
-      listRemindersTool(),
-      deleteCategoryTool(client),
-      renameCategoryTool(client),
-      editChannelTool(client),
-      searchMessagesTool(),
-      pinMessageTool(client),
-      postMessageTool(client),
-      editMessageTool(client),
-      setChannelCategoryTool(client),
-      toolLogTool(channelId),
-      ...platesTools(),
-      createChannelTool(message.guild),
-      createThreadTool(message.guild),
-      channelTreeTool(client, message.guild),
-    ]
+    const tools = chatTools({
+      client,
+      guild: message.guild,
+      senderId: message.author.id,
+      channelId,
+      trustedUrls,
+    })
     // Tools used since the last breadcrumb; postToolBreadcrumb posts and clears it.
     const used = new Map<string, number>()
     const turnStart = Date.now()
