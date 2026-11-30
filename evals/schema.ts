@@ -1,0 +1,83 @@
+import type OpenAI from 'openai'
+import { z } from 'zod'
+import { dayjs } from '../src/time'
+
+export const CaseSchema = z.object({
+  name: z.string(),
+  channel: z.string(),
+  now: z
+    .string()
+    .transform((s) => dayjs.tz(s))
+    .refine((d) => d.isValid(), 'now must be a date and time, like 2026-11-14 10:12'),
+  memory: z.string(),
+  transcript: z.array(
+    z.custom<OpenAI.ChatCompletionMessageParam>(
+      (m) => typeof m === 'object' && m !== null && 'role' in m,
+    ),
+  ),
+  builtFor: z.array(z.string()).default([]),
+})
+export type Case = z.infer<typeof CaseSchema>
+
+// now stays a string so reading a saved case back doesn't turn it into UTC again.
+const SavedCaseSchema = CaseSchema.extend({ now: z.string() })
+
+const RunSchema = z.object({
+  id: z.string(),
+  toolCalls: z.array(z.object({ tool: z.string(), args: z.string(), output: z.string() })),
+  reply: z.string(),
+  rounds: z.number(),
+  usage: z.object({
+    input_tokens: z.number(),
+    output_tokens: z.number(),
+    cache_read_input_tokens: z.number(),
+  }),
+})
+
+// Run id, then criterion. yes and count appear as the criterion's Scoring cell calls for.
+export const ScoresSchema = z.record(
+  z.string().describe('Run id from the pack'),
+  z.record(
+    z.string().describe('Criterion name as written in the guide'),
+    z
+      .object({
+        yes: z
+          .boolean()
+          .optional()
+          .describe('For a Yes/no criterion, true when the reply has what the criterion counts'),
+        count: z
+          .number()
+          .optional()
+          .describe('For a counted criterion, how many instances the reply has'),
+        evidence: z
+          .array(z.string())
+          .describe('Quotes copied word for word from the reply or tool calls that back the score'),
+      })
+      .refine((s) => s.yes !== undefined || s.count !== undefined, 'Give yes, count or both'),
+  ),
+)
+export type Scores = z.infer<typeof ScoresSchema>
+
+// <case>.runs.json: every condition's runs for one case, and the scores once judged.
+export const RunFileSchema = z.object({
+  case: SavedCaseSchema,
+  live: z.boolean(),
+  conditions: z.record(
+    z.string(),
+    z.object({
+      model: z.string(),
+      effort: z.string(),
+      system: z.string().optional(),
+      runs: z.array(RunSchema),
+    }),
+  ),
+  scores: ScoresSchema.optional(),
+})
+export type RunFile = z.infer<typeof RunFileSchema>
+
+// <case>.pack.json: what the judge sees, with nothing that names a condition or what the case tests.
+export const PackSchema = z.object({
+  case: SavedCaseSchema.omit({ builtFor: true }),
+  replies: z.array(RunSchema.pick({ id: true, toolCalls: true, reply: true })),
+})
+export type Pack = z.infer<typeof PackSchema>
