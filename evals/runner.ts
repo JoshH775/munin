@@ -7,49 +7,50 @@ import { assembleContext } from '../src/ai/context'
 import { chatTools } from '../src/ai/tools'
 import { findUrls } from '../src/urls'
 import type { Client, Guild } from 'discord.js'
-import { CaseSchema, RunFileSchema, type Case, type Pack, type RunFile } from './schema'
+import { CaseSchema, RepliesFileSchema, type Case, type Pack, type RepliesFile } from './schema'
 import { randomBytes } from 'node:crypto'
 
-const usage = `Usage: pnpm eval:run --case <file> --model <id> --condition <name> [options]
+const usage = `Usage: pnpm eval:generate <case file> --model <id> --condition-name <name> [options]
 
-  --case <file>       case JSON to run
-  --model <id>        DeepInfra model id, such as tencent/Hy4-preview
-  --condition <name>  condition the runs belong to, such as baseline
-  --effort <level>    low, medium, high, xhigh or max (default max)
-  --system <file>     system prompt to use in place of system.md
-  --runs <n>          replies to generate (default 5)
-  --live              run web_search and web_extract against Tavily; without it they return Done like every other tool`
+  <case file>              case JSON to generate replies for
+  --model <id>             DeepInfra model id, such as tencent/Hy4-preview
+  --condition-name <name>  condition the replies belong to, such as baseline
+  --effort <level>         low, medium, high, xhigh or max (default max)
+  --system <file>          system prompt to use in place of system.md
+  --replies <n>            replies to generate (default 5)
+  --no-live                make web_search and web_extract return Done like every other tool, instead of calling Tavily`
 
-const { values } = parseArgs({
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
   options: {
-    case: { type: 'string' },
     model: { type: 'string' },
     effort: { type: 'string' },
     system: { type: 'string' },
-    runs: { type: 'string' },
+    replies: { type: 'string' },
     live: { type: 'boolean' },
-    condition: { type: 'string' },
+    'condition-name': { type: 'string' },
   },
+  allowNegative: true,
 })
 
 const ArgsSchema = z.object({
-  case: z.string().endsWith('.json', 'must be a .json file'),
+  case: z.string('give a case file').endsWith('.json', 'must be a .json file'),
   model: z.string(),
   effort: z.enum(efforts).default('max'),
   system: z
     .string()
     .refine((p) => p.endsWith('.md') || p.endsWith('.txt'), 'must be a .md or .txt file')
     .optional(),
-  runs: z.coerce.number().int().positive().default(5),
-  live: z.boolean().default(false),
-  condition: z.string('define a condition name')
+  replies: z.coerce.number().int().positive().default(5),
+  live: z.boolean().default(true),
+  'condition-name': z.string('define a condition name')
 })
 
-const opts = ArgsSchema.safeParse(values)
+const opts = ArgsSchema.safeParse({ ...values, case: positionals[0] })
 if (!opts.success) {
   throw Error(`${z.prettifyError(opts.error)}\n\n${usage}`)
 }
-const { case: casePath, model, effort, system: systemPath, runs, live } = opts.data
+const { case: casePath, model, effort, system: systemPath, replies: replyCount, live } = opts.data
 
 const parsed = CaseSchema.safeParse(JSON.parse(readFileSync(casePath, 'utf8')))
 if (!parsed.success) {
@@ -57,37 +58,37 @@ if (!parsed.success) {
 }
 const testCase: Case = parsed.data
 
-const caseResults = []
-
-for (let i = 0; i < runs; i++) {
-  const res = await runCase()
-  caseResults.push(res)
-}
-
-const outFile = `evals/out/${testCase.name}.runs.json`
-let existing: RunFile | undefined
+const outFile = `evals/out/${testCase.name}.replies.json`
+let existing: RepliesFile | undefined
 if (existsSync(outFile)) {
-   existing = RunFileSchema.parse(JSON.parse(readFileSync(outFile, 'utf8')))
+   existing = RepliesFileSchema.parse(JSON.parse(readFileSync(outFile, 'utf8')))
 }
 
 if (existing) {
   const oldCase = existing.case
-  if (oldCase.name !== testCase.name || oldCase.memory !== testCase.memory || oldCase.transcript.length !== testCase.transcript.length || oldCase.channel !== testCase.channel || oldCase.memory !== testCase.memory) {
-    throw Error(`Case ${testCase.name} differs from saved case in ${outFile}`)
+  if (oldCase.name !== testCase.name || oldCase.memory !== testCase.memory || oldCase.transcript.length !== testCase.transcript.length || oldCase.channel !== testCase.channel || oldCase.memory !== testCase.memory || existing.live !== live) {
+    throw Error(`Case ${testCase.name} or --live differs from what's saved in ${outFile}`)
   }
 }
 
-const conditions: RunFile['conditions'] = {
+const caseResults = []
+
+for (let i = 0; i < replyCount; i++) {
+  const res = await generateReply()
+  caseResults.push(res)
+}
+
+const conditions: RepliesFile['conditions'] = {
   ...(existing?.conditions ?? {}),
-  [opts.data.condition]: {
+  [opts.data['condition-name']]: {
     model,
     effort,
     system: systemPath ? readFileSync(systemPath, 'utf8') : undefined,
-    runs: caseResults,
+    replies: caseResults,
   },
 }
 
-const out: RunFile = {
+const out: RepliesFile = {
   case: {...testCase, now: testCase.now.tz().format('YYYY-MM-DD HH:mm') },
   live,
   conditions,
@@ -95,16 +96,16 @@ const out: RunFile = {
 
 writeFileSync(outFile, JSON.stringify(out, null, 2))
 
-const allRuns = []
+const allReplies = []
 for (const condition of Object.values(conditions)) {
-  allRuns.push(...condition.runs)
+  allReplies.push(...condition.replies)
 }
-writePack(allRuns)
+writePack(allReplies)
 
-console.log(`Wrote ${runs} runs to ${outFile}`)
+console.log(`Wrote ${replyCount} replies to ${outFile}`)
 
-async function runCase() {
-  const runId = randomBytes(8).toString('hex')
+async function generateReply() {
+  const replyId = randomBytes(4).toString('hex')
   const channelId = '1442817365190451234'
 
   const context = assembleContext({
@@ -123,7 +124,7 @@ async function runCase() {
       .flatMap((m) => findUrls(String(m.content))),
   )
 
-  // stub all  tools except web_search and web_extract, which can be run live with --live
+  // stub all  tools except web_search and web_extract, which run live unless --no-live
   const tools = chatTools({
     client: {} as Client,
     guild: {} as Guild,
@@ -164,22 +165,22 @@ async function runCase() {
 
   const out = {
     toolCalls,
-    reply: texts.join('\n\n'),
+    text: texts.join('\n\n'),
     rounds: res.rounds,
     usage: res.usage,
-    id: runId,
+    id: replyId,
   }
 
   return out
 }
 
-function writePack(data: Awaited<ReturnType<typeof runCase>>[]) {
+function writePack(data: Awaited<ReturnType<typeof generateReply>>[]) {
   const { builtFor, now, ...packCase } = testCase
   const pack: Pack = {
     case: { ...packCase, now: now.tz().format('YYYY-MM-DD HH:mm') },
     // sorted by the random ids so the order says nothing about the condition
     replies: data
-      .map(({ id, toolCalls, reply }) => ({ id, toolCalls, reply }))
+      .map(({ id, toolCalls, text }) => ({ id, toolCalls, text }))
       .sort((a, b) => a.id.localeCompare(b.id)),
   }
   writeFileSync(`evals/out/${testCase.name}.pack.json`, JSON.stringify(pack, null, 2))

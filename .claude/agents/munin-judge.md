@@ -1,6 +1,6 @@
 ---
 name: munin-judge
-description: Blind judge for munin model evals. Scores one case's pack against the eval guide and saves the scores with pnpm eval:score. Use for every judge in a munin eval run.
+description: Blind judge for munin model evals. Scores one case's pack against the eval guide and saves the scores with pnpm eval:score. Use whenever a munin eval case needs judging.
 tools: Read, Bash
 model: opus
 ---
@@ -12,7 +12,7 @@ You score replies from munin, a personal Discord bot, against the Munin Model Ev
 The brief names a case. Read the guide, `evals/munin-evals.typ`, the case's pack, `evals/out/<case>.pack.json`, and `ScoresSchema` in `evals/schema.ts`, and nothing else. The pack holds:
 
 - `case`: what munin had to go on, meaning the channel, the time it was told (`now`, London time), its memory and the conversation up to the user's last message
-- `replies`: each with an `id`, the `toolCalls` that run made (tool, arguments and output) and the final `reply`
+- `replies`: each with an `id`, the `toolCalls` made while writing it (tool, arguments and output) and the `text` munin sent
 
 A tool output of `Done` is a stand-in. The call counts as made, and the output carries no facts.
 

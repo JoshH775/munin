@@ -22,10 +22,10 @@ export type Case = z.infer<typeof CaseSchema>
 // now stays a string so reading a saved case back doesn't turn it into UTC again.
 const SavedCaseSchema = CaseSchema.extend({ now: z.string() })
 
-const RunSchema = z.object({
+const ReplySchema = z.object({
   id: z.string(),
   toolCalls: z.array(z.object({ tool: z.string(), args: z.string(), output: z.string() })),
-  reply: z.string(),
+  text: z.string(),
   rounds: z.number(),
   usage: z.object({
     input_tokens: z.number(),
@@ -34,9 +34,9 @@ const RunSchema = z.object({
   }),
 })
 
-// Run id, then criterion. yes and count appear as the criterion's Scoring cell calls for.
+// Reply id, then criterion. yes and count appear as the criterion's Scoring cell calls for.
 export const ScoresSchema = z.record(
-  z.string().describe('Run id from the pack'),
+  z.string().describe('Reply id from the pack'),
   z.record(
     z.string().describe('Criterion name as written in the guide'),
     z
@@ -58,8 +58,8 @@ export const ScoresSchema = z.record(
 )
 export type Scores = z.infer<typeof ScoresSchema>
 
-// <case>.runs.json: every condition's runs for one case, and the scores once judged.
-export const RunFileSchema = z.object({
+// <case>.replies.json: every condition's replies for one case, and the scores once judged.
+export const RepliesFileSchema = z.object({
   case: SavedCaseSchema,
   live: z.boolean(),
   conditions: z.record(
@@ -68,16 +68,16 @@ export const RunFileSchema = z.object({
       model: z.string(),
       effort: z.string(),
       system: z.string().optional(),
-      runs: z.array(RunSchema),
+      replies: z.array(ReplySchema),
     }),
   ),
   scores: ScoresSchema.optional(),
 })
-export type RunFile = z.infer<typeof RunFileSchema>
+export type RepliesFile = z.infer<typeof RepliesFileSchema>
 
 // <case>.pack.json: what the judge sees, with nothing that names a condition or what the case tests.
 export const PackSchema = z.object({
   case: SavedCaseSchema.omit({ builtFor: true }),
-  replies: z.array(RunSchema.pick({ id: true, toolCalls: true, reply: true })),
+  replies: z.array(ReplySchema.pick({ id: true, toolCalls: true, text: true })),
 })
 export type Pack = z.infer<typeof PackSchema>

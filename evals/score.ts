@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { PackSchema, RunFileSchema, ScoresSchema } from "./schema";
+import { PackSchema, RepliesFileSchema, ScoresSchema } from "./schema";
 import z from "zod";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 
@@ -7,11 +7,11 @@ const usage = `Usage: pnpm eval:score <case> <<'EOF'
 <scores JSON>
 EOF
 
-  <case>   case name, so evals/out/<case>.runs.json is the file scored
-  stdin    scores as JSON, keyed by run id and then criterion, such as
-           { "<run id>": { "<criterion>": { "yes": true, "evidence": ["..."] } } }
+  <case>   case name, so evals/out/<case>.replies.json is the file scored
+  stdin    scores as JSON, keyed by reply id and then criterion, such as
+           { "<reply id>": { "<criterion>": { "yes": true, "evidence": ["..."] } } }
 
-Checks that every run in the runs file has scores, saves them there and deletes evals/out/<case>.pack.json`
+Checks that every reply in the replies file has scores, saves them there and deletes evals/out/<case>.pack.json`
 
 const { positionals } = parseArgs({ allowPositionals: true })
 const [caseName] = positionals
@@ -34,21 +34,21 @@ if (!scoresSuccess || !scores) {
 }
 
 
-const runIds = [...new Set(pack.replies.map(r => r.id))]
-const missingRuns = runIds.filter(id => !scores[id])
-if (missingRuns.length) {
-    throw Error(`Scores missing for ${missingRuns.length} runs: ${missingRuns.join(', ')}\n\n${usage}`)
+const replyIds = [...new Set(pack.replies.map(r => r.id))]
+const missingReplies = replyIds.filter(id => !scores[id])
+if (missingReplies.length) {
+    throw Error(`Scores missing for ${missingReplies.length} replies: ${missingReplies.join(', ')}\n\n${usage}`)
 }
 
 for (const id of Object.keys(scores)) {
-    if (!runIds.includes(id)) {
+    if (!replyIds.includes(id)) {
         delete scores[id]
     }
 }
 
-const runFilePath = `evals/out/${caseName}.runs.json`
-const runFile = RunFileSchema.parse(JSON.parse(readFileSync(runFilePath, 'utf8')))
-writeFileSync(runFilePath, JSON.stringify({ ...runFile, scores }, null, 2))
+const repliesFilePath = `evals/out/${caseName}.replies.json`
+const repliesFile = RepliesFileSchema.parse(JSON.parse(readFileSync(repliesFilePath, 'utf8')))
+writeFileSync(repliesFilePath, JSON.stringify({ ...repliesFile, scores }, null, 2))
 rmSync(`evals/out/${caseName}.pack.json`)
 
 
