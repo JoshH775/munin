@@ -15,7 +15,9 @@
     "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
     "db:down": "docker compose -f docker-compose.dev.yml down",
     "format": "prettier --write .",
-    "eval-run": "tsx evals/runner.ts"
+    "eval:generate": "tsx evals/runner.ts",
+    "eval:score": "tsx evals/score.ts",
+    "eval:view": "tsx watch evals/view.ts"
   },
   "keywords": [],
   "author": "",
