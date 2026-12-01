@@ -31,6 +31,7 @@ const ReplySchema = z.object({
     input_tokens: z.number(),
     output_tokens: z.number(),
     cache_read_input_tokens: z.number(),
+    cost_usd: z.number(),
   }),
 })
 

@@ -47,6 +47,7 @@ export async function turn(params: TurnParams): Promise<{
     input_tokens: number
     output_tokens: number
     cache_read_input_tokens: number
+    cost_usd: number
   }
   rounds: number
   truncated?: boolean
@@ -83,6 +84,7 @@ export async function turn(params: TurnParams): Promise<{
     input_tokens: 0,
     output_tokens: 0,
     cache_read_input_tokens: 0,
+    cost_usd: 0,
   }
 
   // rounds are API round trips, not conversational turns
@@ -103,6 +105,9 @@ export async function turn(params: TurnParams): Promise<{
     usageTotals.input_tokens += response.usage?.prompt_tokens ?? 0
     usageTotals.output_tokens += response.usage?.completion_tokens ?? 0
     usageTotals.cache_read_input_tokens += response.usage?.prompt_tokens_details?.cached_tokens ?? 0
+    // DeepInfra's own figure for the response, cache discount included; not in the OpenAI types
+    usageTotals.cost_usd +=
+      (response.usage as { estimated_cost?: number } | undefined)?.estimated_cost ?? 0
 
     const msg = response.choices[0].message
     const reasoningContent = 'reasoning_content' in msg ? msg.reasoning_content : undefined
