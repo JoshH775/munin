@@ -122,7 +122,9 @@ async function generateReply() {
       .flatMap((m) => findUrls(String(m.content))),
   )
 
-  // stub all  tools except web_search and web_extract, which run live unless --no-live
+  // stub all  tools except web_search and web_extract, which run live unless --no-live,
+  // capped at 10 calls per reply so a looping model can't run up Tavily
+  let searches = 0
   const tools = chatTools({
     client: {} as Client,
     guild: {} as Guild,
@@ -131,7 +133,10 @@ async function generateReply() {
     trustedUrls,
   }).map((t) =>
     live && ['web_search', 'web_extract'].includes(t.definition.function.name)
-      ? t
+      ? {
+          ...t,
+          run: async (args: unknown) => (++searches > 10 ? 'Search limit reached' : t.run(args)),
+        }
       : {
           ...t,
           run: async (args: unknown) => {
@@ -172,7 +177,7 @@ async function generateReply() {
   return out
 }
 
-function writePack(data: Awaited<ReturnType<typeof generateReply>>[]) {
+function writePack(data: RepliesFile['conditions'][string]['replies']) {
   const { builtFor, now, ...packCase } = testCase
   const pack: Pack = {
     case: { ...packCase, now: now.tz().format('YYYY-MM-DD HH:mm') },
