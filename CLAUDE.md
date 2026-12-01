@@ -24,4 +24,17 @@ Debugging prod data: its Postgres is on `localhost:20132` (database and user bot
 - tsx runs everything; imports are extensionless (bundler resolution), so plain `node` cannot run this code.
 - Every model runs on DeepInfra through its OpenAI-compatible endpoint (`client`, exported from `src/ai/index.ts`). The chat model and effort come from `app_settings`; the encoder and verifier hardcode their own models.
 - Times are Dayjs end to end, never `Date` or bare strings. `src/time.ts` names the zone (Europe/London) and parses model-supplied times; `src/db/index.ts` makes pg return `timestamptz` as Dayjs, serialises Dayjs on the way in, and refuses to boot if that parser is missing; kysely-codegen types those columns as Dayjs through the one-line `typeMapping` in `.kysely-codegenrc.json`, using an inline `import('dayjs').Dayjs` so no import has to be generated.
-- `evals/` holds the eval guide, `munin-evals.typ`, which defines what every model eval scores. `evals/out/` and compiled PDFs are gitignored, so anything private (cases, transcripts, run outputs, judging packs) goes in `evals/out/`.
+
+## Evals
+
+`evals/munin-evals.typ` is the guide that defines what every eval scores. Everything an eval produces is private, so it all lives in the gitignored `evals/out/` (compiled PDFs are gitignored too). The words are fixed. A **case** is one conversation for munin to answer (`CaseSchema` in `evals/schema.ts`), a **condition** is the setup answering it (model, effort, system prompt), **baseline** is the condition prod runs, and a **reply** is one generated answer. "Run" isn't used as a noun, because it could mean a whole eval or one reply.
+
+The chain goes one case at a time.
+
+1. `pnpm eval:generate <case file> --model <id> --condition-name <name>` writes five replies to `evals/out/<case>.replies.json` and rebuilds `evals/out/<case>.pack.json`. Run it with no arguments for the other flags. The replies file holds the case, whether search was live, every condition's replies and, once judged, the scores. web_search and web_extract call Tavily live by default, capped at 10 calls per reply, and every other tool returns `Done`. A new condition must match the saved case and live setting exactly, and reusing a condition name replaces its replies.
+2. The `munin-judge` agent scores the pack against the guide and saves the scores itself with `pnpm eval:score <case>`, which writes them into the replies file and deletes the pack. Judging always goes to that agent, because whoever generated the replies has seen which condition wrote each one.
+3. `pnpm eval:view` serves every replies file on `127.0.0.1:20140`, which Caddy exposes at evals.jhickey.sh behind basic auth. Cases and replies stay off any other host.
+
+The pack is what keeps the judge blind. It leaves out the conditions and the case's `builtFor`, and orders replies by random id. Generating a condition also drops the file's scores and packs every condition's replies, so the judge rescores the whole case each time; a pack of only the new replies would tell it they share a condition.
+
+Each reply records DeepInfra's own `cost_usd`. Quote that, never a price worked out from token counts, since most input is cached at about 5% of the list price. Evals run on Josh's personal DeepInfra key, so state the expected cost and Tavily calls before generating.
