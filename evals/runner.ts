@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { parseArgs } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { z } from 'zod'
 import { efforts, turn } from '../src/ai'
 import { assembleContext } from '../src/ai/context'
@@ -64,11 +64,9 @@ if (existsSync(outFile)) {
    existing = RepliesFileSchema.parse(JSON.parse(readFileSync(outFile, 'utf8')))
 }
 
-if (existing) {
-  const oldCase = existing.case
-  if (oldCase.name !== testCase.name || oldCase.memory !== testCase.memory || oldCase.transcript.length !== testCase.transcript.length || oldCase.channel !== testCase.channel || oldCase.memory !== testCase.memory || existing.live !== live) {
-    throw Error(`Case ${testCase.name} or --live differs from what's saved in ${outFile}`)
-  }
+const savedCase = { ...testCase, now: testCase.now.tz().format('YYYY-MM-DD HH:mm') }
+if (existing && (!isDeepStrictEqual(existing.case, savedCase) || existing.live !== live)) {
+  throw Error(`Case ${testCase.name} or --live differs from what's saved in ${outFile}`)
 }
 
 const caseResults = []
@@ -89,7 +87,7 @@ const conditions: RepliesFile['conditions'] = {
 }
 
 const out: RepliesFile = {
-  case: {...testCase, now: testCase.now.tz().format('YYYY-MM-DD HH:mm') },
+  case: savedCase,
   live,
   conditions,
 }
