@@ -13,4 +13,4 @@ createServer((req, res) => {
   } else {
     res.writeHead(404).end()
   }
-}).listen(54400, '127.0.0.1', () => console.log('Viewer on http://127.0.0.1:54400'))
+}).listen(20140, '127.0.0.1', () => console.log('Viewer on http://127.0.0.1:20140'))
