@@ -189,18 +189,23 @@
         <header>
           <span class="label">Condition</span>
           <h2>${esc(name)}</h2>
-          <p class="meta">${esc(cond.model)} · ${esc(cond.effort)}${cond.system ? ' · own system prompt' : ''} · ${cond.replies.length} replies</p>
+          <p class="meta">${esc(cond.model)} · ${esc(cond.effort)}${cond.system ? ' · own system prompt' : ''} · ${cond.replies.length} replies · ${cost(cond.replies)}</p>
           ${summary ? `<p class="summary">${summary}</p>` : ''}
         </header>
         ${cond.replies.map((r) => replyHtml(r, scores[r.id] ?? {})).join('')}
       </section>`
   }
 
+  // DeepInfra's cost for these replies
+  function cost(replies) {
+    return `$${replies.reduce((sum, r) => sum + r.usage.cost_usd, 0).toFixed(3)}`
+  }
+
   function replyHtml(r, scores) {
     const faults = Object.entries(scores).filter(([, s]) => s.yes || s.count)
     return `
       <article class="card">
-        <p class="meta">${r.id} · ${r.rounds} rounds · ${r.text.split(/\s+/).filter(Boolean).length} words · ${Math.round(r.usage.input_tokens / 1000)}k in / ${(r.usage.output_tokens / 1000).toFixed(1)}k out</p>
+        <p class="meta">${r.id} · ${r.rounds} rounds · ${r.text.split(/\s+/).filter(Boolean).length} words · ${Math.round(r.usage.input_tokens / 1000)}k in / ${(r.usage.output_tokens / 1000).toFixed(1)}k out · ${cost([r])}</p>
         <div class="reply">${esc(r.text)}</div>
         ${faults.length ? `<div class="faults">${faults.map(([k, s]) => `<div><b>${esc(k)}${s.count ? ` ×${s.count}` : ''}</b> ${esc(s.evidence.join(' / '))}</div>`).join('')}</div>` : ''}
         <details>
