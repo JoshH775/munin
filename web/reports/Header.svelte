@@ -7,7 +7,7 @@
   let others = $derived(names.filter((other) => other !== name))
 </script>
 
-<header class="bg-tint px-4 py-8 md:px-12 md:py-14">
+<header id="header" class="bg-tint px-4 py-8 md:px-12 md:py-14">
   <div class="mx-auto max-w-7xl">
     {#if others.length}
       <nav class="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
