@@ -15,8 +15,7 @@ The brief gives the report's id, `<date>-<goal>`, the case names, and the condit
 
 - `ReportSchema` in `web/reports/report.ts`, the zod schema every report must match, since the page shows the problems in place of a report that doesn't;
 - the guide, `evals/munin-evals.typ`, for the criteria, their tenets and their order;
-- each case's judged replies file, `evals/out/<case>.replies.json`, which holds every condition's replies and the judge's `scores`;
-- the condition files in `evals/out/conditions/`, for what each condition changes.
+- each case's judged replies file, `evals/out/<case>.replies.json`, which holds every condition's setup and replies and the judge's `scores`.
 
 The replies files hold a real person's private conversations. Read them only to count.
 
@@ -31,10 +30,9 @@ Count with a throwaway script kept outside the repo, so every number comes from 
 - **cases and repliesPerCase:** how many cases, and how many replies each condition got in each case.
 - **usage.webCalls:** tool calls whose tool name starts with `web_`, keyed by condition name.
 - **usage.cost:** the sum of each reply's `usage.cost_usd`, in US dollars to 2 decimal places, keyed by condition name. Use this figure and never one worked out from tokens.
-- **model and effort:** copied from the condition's entry in a replies file.
-- **prompts:** one entry for each prompt file the condition replaces, with the file's name and the exact tested text from the condition's entry in a replies file. That entry's `system1` replaces `system.md`, and its `system2` replaces `system-2.md`. A condition that replaces nothing, such as baseline, has an empty list.
+- **conditions:** each condition's `name`, `model` and `effort`, copied from its entry in a replies file. That entry also holds the exact text it ran with, `system1` for `system.md` and `system2` for `system-2.md`. Copy each one whose text differs from baseline's, so baseline itself carries neither.
 
-`conditions` describes each setup only. Everything counted goes in `criteria` or `usage`.
+`conditions` is copied, never written, and describes each setup only. Everything counted goes in `criteria` or `usage`.
 
 `criteria` holds the guide's criteria and nothing else, under the guide's exact names and tenets, in the guide's order. Each entry has `name`, `tenet`, `type` and `values`, with `values` keyed by condition name. The criterion's Scoring cell in the guide sets the type:
 
@@ -53,7 +51,6 @@ Write in UK English as a plain technical report. State a number and what it was 
 - **highlight:** the number that tracks the eval's goal most directly, a measure or a fault count, whichever that is.
   - `stat` is a few characters with its unit, such as `"180 → 90 words"` or `"12 → 3 replies"`.
   - `text` is one full sentence that reads on its own: what the number is, under which conditions, and what changed. It leads with the same numbers as `stat`.
-- **does:** one line per condition on what it changes.
 - **notes:** about 200 words in all, in short paragraphs. Each note adds something the rows can't show, such as where a fault fell across cases, what sits within noise, or cost per reply, and quotes a row's values only where its own point needs them.
 
 Ids stay kebab case in the file name and in `name` fields, and the page shows them as words. In prose, write a condition the way the page shows it: `length-and-sentence-rules` becomes "Length and sentence rules".
