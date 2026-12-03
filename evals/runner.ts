@@ -112,7 +112,7 @@ async function generateReply() {
     memory: testCase.memory,
     transcript: testCase.transcript,
     now: testCase.now,
-    system: systemPath ? readFileSync(systemPath, 'utf8') : undefined,
+    system1: systemPath ? readFileSync(systemPath, 'utf8') : undefined,
   })
 
   // web_extract only opens URLs from a search result or a user's message, as in the handler

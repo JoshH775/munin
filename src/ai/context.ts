@@ -4,13 +4,19 @@ import type OpenAI from 'openai'
 import type { Dayjs } from 'dayjs'
 import type { TurnParams } from './index'
 
-const persona = readFileSync(
+export const system1 = readFileSync(
   fileURLToPath(new URL('../../system.md', import.meta.url)),
+  'utf8',
+).trim()
+export const system2 = readFileSync(
+  fileURLToPath(new URL('../../system-2.md', import.meta.url)),
   'utf8',
 ).trim()
 
 type ChannelInfo = { id: string; name: string }
 
+// System 1 sits before the conversation and is cached: system.md, then the channel and memory.
+// System 2 (a prompt file) and system 3 (runtime facts) share one message after it.
 export function assembleContext(p: {
   channel: ChannelInfo
   parent?: ChannelInfo | null // set when the channel is a thread
@@ -18,7 +24,8 @@ export function assembleContext(p: {
   memory: string
   transcript: OpenAI.ChatCompletionMessageParam[]
   now: Dayjs
-  system?: string // defaults to system.md
+  system1?: string // replaces system.md
+  system2?: string // replaces system-2.md
 }): Pick<TurnParams, 'system' | 'systemSuffix' | 'messages'> {
   const systemSuffix = [
     p.parent
@@ -31,14 +38,18 @@ export function assembleContext(p: {
     .filter(Boolean)
     .join('\n\n')
   return {
-    system: p.system ?? persona,
+    system: p.system1 ?? system1,
     systemSuffix,
-    // the clock goes after the history so the cached prefix doesn't change every minute
     messages: [
       ...p.transcript,
       {
         role: 'system',
-        content: `The current date and time is ${p.now.tz().format('dddd D MMMM YYYY HH:mm')}, London time.`,
+        content: [
+          p.system2 ?? system2,
+          `The current date and time is ${p.now.tz().format('dddd D MMMM YYYY HH:mm')}, London time.`,
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
       },
     ],
   }
