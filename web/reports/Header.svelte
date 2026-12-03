@@ -18,8 +18,8 @@
       </nav>
     {/if}
 
-    <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-14">
-      <div>
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-14">
+      <div class="flex-1">
         <h1 class="text-3xl font-extrabold tracking-tight md:text-5xl">{goal(name)}</h1>
         <p class="mt-1 text-muted">{date(name)}</p>
         <p class="mt-8 max-w-prose">
@@ -30,7 +30,7 @@
         </p>
         <p class="mt-6 max-w-prose text-muted">{report.intro}</p>
       </div>
-      <Icon class="order-first size-18 md:order-none md:size-56" />
+      <Icon class="order-first size-18 shrink-0 md:order-none md:size-56" />
     </div>
   </div>
 </header>
