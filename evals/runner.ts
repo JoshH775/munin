@@ -2,59 +2,61 @@ import 'dotenv/config'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { z } from 'zod'
-import { efforts, turn } from '../src/ai'
+import { turn } from '../src/ai'
 import { assembleContext } from '../src/ai/context'
 import { chatTools } from '../src/ai/tools'
 import { findUrls } from '../src/urls'
 import type { Client, Guild } from 'discord.js'
-import { CaseSchema, RepliesFileSchema, type Case, type Pack, type RepliesFile } from './schema'
+import { CaseSchema, ConditionSchema, RepliesFileSchema, type Case, type Pack, type RepliesFile } from './schema'
 import { randomBytes } from 'node:crypto'
 
-const usage = `Usage: pnpm eval:generate <case file> --model <id> --condition-name <name> [options]
+const usage = `Usage: pnpm eval:generate <case> <condition> [options]
 
-  <case file>              case JSON to generate replies for
-  --model <id>             DeepInfra model id, such as tencent/Hy4-preview
-  --condition-name <name>  condition the replies belong to, such as baseline
-  --effort <level>         low, medium, high, xhigh or max (default max)
-  --system <file>          system prompt to use in place of system.md
-  --replies <n>            replies to generate (default 5)
-  --no-live                make web_search and web_extract return Done like every other tool, instead of calling Tavily`
+  <case>         case name, read from evals/cases/<case>.json
+  <condition>    condition name, read from evals/conditions/<condition>.json:
+                 { "model": "tencent/Hy4-preview", "effort": "max", "system1": "<text>", "system2": "<text>" }
+                 effort defaults to max. system1 and system2 are optional prompt text
+                 that replaces system.md and system-2.md
+  --replies <n>  replies to generate (default 5)
+  --no-live      make web_search and web_extract return Done like every other tool, instead of calling Tavily`
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    model: { type: 'string' },
-    effort: { type: 'string' },
-    system: { type: 'string' },
     replies: { type: 'string' },
     live: { type: 'boolean' },
-    'condition-name': { type: 'string' },
   },
   allowNegative: true,
 })
 
 const ArgsSchema = z.object({
-  case: z.string('give a case file').endsWith('.json', 'must be a .json file'),
-  model: z.string(),
-  effort: z.enum(efforts).default('max'),
-  system: z
-    .string()
-    .refine((p) => p.endsWith('.md') || p.endsWith('.txt'), 'must be a .md or .txt file')
-    .optional(),
+  case: z.string('give a case name'),
+  condition: z.string('give a condition name'),
   replies: z.coerce.number().int().positive().default(5),
   live: z.boolean().default(true),
-  'condition-name': z.string('define a condition name')
 })
 
-const opts = ArgsSchema.safeParse({ ...values, case: positionals[0] })
+const opts = ArgsSchema.safeParse({ ...values, case: positionals[0], condition: positionals[1] })
 if (!opts.success) {
   throw Error(`${z.prettifyError(opts.error)}\n\n${usage}`)
 }
-const { case: casePath, model, effort, system: systemPath, replies: replyCount, live } = opts.data
+const { case: caseName, condition: conditionName, replies: replyCount, live } = opts.data
 
-const parsed = CaseSchema.safeParse(JSON.parse(readFileSync(casePath, 'utf8')))
+const parsedCondition = ConditionSchema.safeParse(
+  JSON.parse(readFileSync(`evals/conditions/${conditionName}.json`, 'utf8')),
+)
+if (!parsedCondition.success) {
+  throw Error(`Invalid condition ${conditionName}\n${z.prettifyError(parsedCondition.error)}`)
+}
+const { model, effort } = parsedCondition.data
+const system1 = parsedCondition.data.system1 ?? readFileSync('system.md', 'utf8').trim()
+const system2 = parsedCondition.data.system2 ?? readFileSync('system-2.md', 'utf8').trim()
+
+const parsed = CaseSchema.safeParse(
+  JSON.parse(readFileSync(`evals/cases/${caseName}.json`, 'utf8')),
+)
 if (!parsed.success) {
-  throw Error(`Invalid case ${casePath}\n${z.prettifyError(parsed.error)}`)
+  throw Error(`Invalid case ${caseName}\n${z.prettifyError(parsed.error)}`)
 }
 const testCase: Case = parsed.data
 
@@ -78,10 +80,11 @@ for (let i = 0; i < replyCount; i++) {
 
 const conditions: RepliesFile['conditions'] = {
   ...(existing?.conditions ?? {}),
-  [opts.data['condition-name']]: {
+  [conditionName]: {
     model,
     effort,
-    system: systemPath ? readFileSync(systemPath, 'utf8') : undefined,
+    system1,
+    system2,
     replies: caseResults,
   },
 }
@@ -112,7 +115,8 @@ async function generateReply() {
     memory: testCase.memory,
     transcript: testCase.transcript,
     now: testCase.now,
-    system1: systemPath ? readFileSync(systemPath, 'utf8') : undefined,
+    system1,
+    system2,
   })
 
   // web_extract only opens URLs from a search result or a user's message, as in the handler
