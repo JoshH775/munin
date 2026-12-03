@@ -1,6 +1,7 @@
 import type OpenAI from 'openai'
 import { z } from 'zod'
 import { dayjs } from '../src/time'
+import { efforts } from '../src/ai/efforts'
 
 export const CaseSchema = z.object({
   name: z.string(),
@@ -18,6 +19,14 @@ export const CaseSchema = z.object({
   builtFor: z.array(z.string()).default([]),
 })
 export type Case = z.infer<typeof CaseSchema>
+
+// A condition file in evals/conditions/. system1 and system2 replace system.md and system-2.md.
+export const ConditionSchema = z.object({
+  model: z.string(),
+  effort: z.enum(efforts).default('max'),
+  system1: z.string().optional(),
+  system2: z.string().optional(),
+})
 
 // now stays a string so reading a saved case back doesn't turn it into UTC again.
 const SavedCaseSchema = CaseSchema.extend({ now: z.string() })
@@ -65,10 +74,9 @@ export const RepliesFileSchema = z.object({
   live: z.boolean(),
   conditions: z.record(
     z.string(),
-    z.object({
-      model: z.string(),
-      effort: z.string(),
-      system: z.string().optional(),
+    ConditionSchema.extend({
+      system1: z.string(),
+      system2: z.string(),
       replies: z.array(ReplySchema),
     }),
   ),

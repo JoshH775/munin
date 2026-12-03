@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: Overpass, system-ui, sans-serif;
+  --color-ink: #1e2547;
+  --color-muted: #5b6182;
+  --color-rule: #e1e3eb;
+  --color-track: #e8eaf0;
+  --color-tint: #f2f3f8;
+}

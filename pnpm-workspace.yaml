@@ -1,2 +1,5 @@
+packages:
+  - web
+ignoreWorkspaceRootCheck: true
 allowBuilds:
   esbuild: false

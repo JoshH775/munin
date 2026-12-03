@@ -17,7 +17,7 @@
     "format": "prettier --write .",
     "eval:generate": "tsx evals/runner.ts",
     "eval:score": "tsx evals/score.ts",
-    "eval:view": "tsx watch evals/view.ts"
+    "web": "pnpm --filter web dev"
   },
   "keywords": [],
   "author": "",

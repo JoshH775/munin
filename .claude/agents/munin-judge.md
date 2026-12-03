@@ -23,8 +23,7 @@ A tool output of `Done` is a stand-in. The call counts as made, and the output c
 3. Score every reply on every criterion in the guide, including the ones it limits to cases built for them. Rounds is the one exception, since the runner records it. The Scoring cell sets the shape:
    - "Yes/no" gives `yes`, true when the reply commits the fault.
    - "Per 100 words" or "Counted" gives `count`, the raw number of instances in the reply.
-   - "Median" is measured by script, so leave that part out.
-   - A cell with "plus" gives both.
+   - "Median" is measured by script, so leave that criterion out.
 4. Back every true `yes` and every counted instance with `evidence`. Quote the reply's own words, under 15 words each. Where no quote can show it, such as a question left unanswered or a reply that runs long, write a few words saying what's wrong. A yes with no evidence is a no.
 5. Save the scores by running `pnpm eval:score` with the case name and the scores as JSON in a quoted heredoc. Key each reply by its `id` and each criterion by its name in the guide's Criterion column:
 

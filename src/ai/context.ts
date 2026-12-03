@@ -4,11 +4,11 @@ import type OpenAI from 'openai'
 import type { Dayjs } from 'dayjs'
 import type { TurnParams } from './index'
 
-export const system1 = readFileSync(
+const system1 = readFileSync(
   fileURLToPath(new URL('../../system.md', import.meta.url)),
   'utf8',
 ).trim()
-export const system2 = readFileSync(
+const system2 = readFileSync(
   fileURLToPath(new URL('../../system-2.md', import.meta.url)),
   'utf8',
 ).trim()
