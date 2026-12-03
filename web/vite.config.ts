@@ -18,6 +18,15 @@ export default defineConfig({
     port: 20140,
     strictPort: true,
     allowedHosts: ['evals.jhickey.sh'],
-    fs: { allow: ['.', '../node_modules', '../evals/reports'] },
+    fs: {
+      allow: [
+        '.',
+        '../node_modules',
+        '../evals/reports',
+        '../evals/schema.ts',
+        '../src/time.ts',
+        '../src/ai/efforts.ts',
+      ],
+    },
   },
 })

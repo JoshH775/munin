@@ -1,15 +1,8 @@
 import dayjs from 'dayjs'
 import { z } from 'zod'
+import { ConditionSchema } from '../../evals/schema'
 
 const byCondition = z.record(z.string(), z.number())
-
-const ConditionSchema = z.object({
-  name: z.string(),
-  does: z.string(),
-  model: z.string(),
-  effort: z.string(),
-  prompts: z.array(z.object({ file: z.string(), text: z.string() })),
-})
 
 const CriterionSchema = z.discriminatedUnion('type', [
   z.object({
@@ -31,7 +24,7 @@ export const ReportSchema = z.object({
   highlight: z.object({ stat: z.string(), text: z.string() }),
   cases: z.number(),
   repliesPerCase: z.number(),
-  conditions: z.array(ConditionSchema),
+  conditions: z.array(ConditionSchema.extend({ name: z.string() })),
   criteria: z.array(CriterionSchema),
   usage: z.object({ webCalls: byCondition, cost: byCondition }),
   notScored: z.array(z.string()),
@@ -39,7 +32,7 @@ export const ReportSchema = z.object({
 })
 
 export type Report = z.infer<typeof ReportSchema>
-export type Condition = z.infer<typeof ConditionSchema>
+export type Condition = Report['conditions'][number]
 export type Criterion = z.infer<typeof CriterionSchema>
 
 const files = import.meta.glob('../../evals/reports/*.json', {
