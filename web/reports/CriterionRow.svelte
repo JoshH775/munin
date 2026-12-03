@@ -9,7 +9,7 @@
 </script>
 
 {#if criterion.type === 'faults'}
-  <Row label={criterion.name} sub={criterion.tenet}>
+  <Row label={criterion.name}>
     <div class="grid gap-1">
       {#each conditions as condition, i}
         <Bar count={criterion.values[condition.name]} of={replies} colour={colour(i)} />
@@ -17,7 +17,7 @@
     </div>
   </Row>
 {:else}
-  <Row label={criterion.name} unit={criterion.unit} sub={criterion.tenet}>
+  <Row label={criterion.name} unit={criterion.unit}>
     <Figures values={criterion.values} {conditions} />
   </Row>
 {/if}
