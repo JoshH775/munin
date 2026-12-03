@@ -122,7 +122,9 @@ export async function messageHandler(
       in_reply_to: message.id,
       effort: app.effort,
       model: app.chat_model,
-      ...usage,
+      input_tokens: usage.input_tokens,
+      output_tokens: usage.output_tokens,
+      cache_read_input_tokens: usage.cache_read_input_tokens,
     })
 
     if (truncated) {
