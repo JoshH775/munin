@@ -280,6 +280,9 @@ importers:
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.2
