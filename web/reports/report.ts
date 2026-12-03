@@ -29,7 +29,6 @@ const CriterionSchema = z.discriminatedUnion('type', [
 
 export const ReportSchema = z.object({
   highlight: z.object({ stat: z.string(), text: z.string() }),
-  intro: z.string(),
   cases: z.number(),
   repliesPerCase: z.number(),
   conditions: z.array(ConditionSchema),
