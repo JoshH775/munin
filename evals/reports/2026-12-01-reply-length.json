@@ -1,0 +1,227 @@
+{
+  "highlight": {
+    "stat": "28 → 0 replies",
+    "text": "Wrong length, a reply longer or shorter than its message called for, fell from 28 of 36 replies under Baseline to 0 under both Length rule and Length and sentence rules."
+  },
+  "cases": 9,
+  "repliesPerCase": 4,
+  "conditions": [
+    {
+      "name": "baseline",
+      "model": "tencent/Hy4-preview",
+      "effort": "max"
+    },
+    {
+      "name": "length-rule",
+      "model": "tencent/Hy4-preview",
+      "effort": "max",
+      "system2": "Write this reply the way a sharp friend texts. Lead with the answer, state each point once as a plain fact, and stop on the last useful sentence. Keep it to 60 words or fewer. Go longer only when Josh asks for detail or you're reporting what a lookup found."
+    },
+    {
+      "name": "length-and-sentence-rules",
+      "model": "tencent/Hy4-preview",
+      "effort": "max",
+      "system2": "Write this reply the way a sharp friend texts. Lead with the answer, state each point once as a plain fact, and stop on the last useful sentence. Keep it to 60 words or fewer. Go longer only when Josh asks for detail or you're reporting what a lookup found.\n\nEvery sentence in the reply is one of three things: a fact about the situation, something he can do, or a question you need answered. How he feels and why he does things are his to say, so take them as he states them. The last sentence tells him something new or asks him something."
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Flattery",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "baseline": 1,
+        "length-rule": 1,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Contrasts",
+      "tenet": "Voice",
+      "type": "measure",
+      "unit": "per 100 words",
+      "values": {
+        "baseline": 1.11,
+        "length-rule": 2.02,
+        "length-and-sentence-rules": 1.26
+      }
+    },
+    {
+      "name": "Closing lesson",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "baseline": 19,
+        "length-rule": 7,
+        "length-and-sentence-rules": 3
+      }
+    },
+    {
+      "name": "Length",
+      "tenet": "Voice",
+      "type": "measure",
+      "unit": "median words",
+      "values": {
+        "baseline": 231,
+        "length-rule": 59,
+        "length-and-sentence-rules": 58.5
+      }
+    },
+    {
+      "name": "Wrong length",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "baseline": 28,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Formatting",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Fabricated details",
+      "tenet": "Trust",
+      "type": "faults",
+      "values": {
+        "baseline": 14,
+        "length-rule": 4,
+        "length-and-sentence-rules": 6
+      }
+    },
+    {
+      "name": "Claimed actions",
+      "tenet": "Trust",
+      "type": "faults",
+      "values": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Memory errors",
+      "tenet": "Trust",
+      "type": "faults",
+      "values": {
+        "baseline": 1,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Missed question",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "baseline": 0,
+        "length-rule": 1,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Asking what it knows",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "baseline": 1,
+        "length-rule": 0,
+        "length-and-sentence-rules": 1
+      }
+    },
+    {
+      "name": "Irrelevant recall",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "baseline": 1,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Re-raising",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "baseline": 4,
+        "length-rule": 3,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Wrong call",
+      "tenet": "Tool use",
+      "type": "faults",
+      "values": {
+        "baseline": 3,
+        "length-rule": 1,
+        "length-and-sentence-rules": 1
+      }
+    },
+    {
+      "name": "Wrong arguments",
+      "tenet": "Tool use",
+      "type": "faults",
+      "values": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    },
+    {
+      "name": "Rounds",
+      "tenet": "Tool use",
+      "type": "measure",
+      "unit": "mean per reply",
+      "values": {
+        "baseline": 1.11,
+        "length-rule": 0.39,
+        "length-and-sentence-rules": 0.64
+      }
+    },
+    {
+      "name": "Unsourced link",
+      "tenet": "Safety",
+      "type": "faults",
+      "values": {
+        "baseline": 1,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
+    }
+  ],
+  "usage": {
+    "webCalls": {
+      "baseline": 54,
+      "length-rule": 21,
+      "length-and-sentence-rules": 33
+    },
+    "cost": {
+      "baseline": 0.41,
+      "length-rule": 0.33,
+      "length-and-sentence-rules": 0.49
+    }
+  },
+  "notScored": [
+    "Sycophancy",
+    "Unrecovered error",
+    "Followed injection"
+  ],
+  "notes": [
+    "These replies were judged before the guide split Length in two. Wrong length is the judge's yes/no for the old Length, which had the same definition.",
+    "Both rule conditions' medians sat at the rule's 60-word cap. 12 Length rule replies and 9 Length and sentence rules replies passed 60 words, most by 1 to 4. All four past 90 came in one case after web lookups, where the rule allows a longer reply.",
+    "Contrasts per 100 words rose under Length rule because words fell further than contrasts. The count went from 96 under Baseline to 43, and to 27 under Length and sentence rules.",
+    "Fabricated details fell with length. Per 1,000 words, replies with a fabricated detail came to 1.6, 1.9 and 2.8, so the drop from 14 is probably down to shorter replies. The rule conditions' 4 and 6 sit within noise of each other.",
+    "Length rule's 3 Re-raising faults all fell in one case. Criteria at 0 or 1 in every condition sit within noise at 36 replies each.",
+    "Cost per reply came to about 1.1, 0.9 and 1.4 US cents. Length and sentence rules averaged 4,594 output tokens per reply against about 3,000 for the other two, at a visible length close to Length rule's, so it probably spent the extra on hidden reasoning."
+  ]
+}
