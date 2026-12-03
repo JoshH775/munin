@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Group from '../components/Group.svelte'
   import Row from '../components/Row.svelte'
   import Section from '../components/Section.svelte'
   import Swatch from '../components/Swatch.svelte'
@@ -11,6 +12,7 @@
   let replies = $derived(report.cases * report.repliesPerCase)
   let shown = $derived(report.criteria.filter((criterion) => !faultless(criterion)))
   let clean = $derived(report.criteria.filter(faultless).map((criterion) => criterion.name))
+  let tenets = $derived([...Map.groupBy(shown, (criterion) => criterion.tenet)])
 
   function faultless(criterion: Criterion) {
     if (criterion.type !== 'faults') return false
@@ -33,28 +35,35 @@
     {/each}
   </div>
 
-  {#each shown as criterion}
-    <CriterionRow {criterion} conditions={report.conditions} {replies} />
-  {/each}
+  <div class="space-y-10">
+    {#each tenets as [tenet, criteria]}
+      <Group title={tenet}>
+        {#each criteria as criterion}
+          <CriterionRow {criterion} conditions={report.conditions} {replies} />
+        {/each}
+      </Group>
+    {/each}
+
+    <Group title="Usage">
+      <Row label="Web calls">
+        <Figures values={report.usage.webCalls} conditions={report.conditions} />
+      </Row>
+      <Row label="Cost">
+        <Figures
+          values={report.usage.cost}
+          conditions={report.conditions}
+          format={(cost) => `$${cost.toFixed(2)}`}
+        />
+      </Row>
+    </Group>
+  </div>
 
   {#if clean.length}
-    <p class="mt-2 text-sm text-muted">No faults in any condition: {clean.join(', ')}.</p>
+    <p class="mt-8 text-sm text-muted">No faults in any condition: {clean.join(', ')}.</p>
   {/if}
   {#if report.notScored.length}
     <p class="mt-2 text-sm text-muted">
       Not scored, as no case was built for them: {report.notScored.join(', ')}.
     </p>
   {/if}
-
-  <h3 class="mt-10 mb-2 text-lg font-extrabold">Usage</h3>
-  <Row label="Web calls">
-    <Figures values={report.usage.webCalls} conditions={report.conditions} />
-  </Row>
-  <Row label="Cost">
-    <Figures
-      values={report.usage.cost}
-      conditions={report.conditions}
-      format={(cost) => `$${cost.toFixed(2)}`}
-    />
-  </Row>
 </Section>
