@@ -7,6 +7,7 @@ import { log } from '../logger'
 import OpenAI from 'openai'
 import z from 'zod'
 import { dayjs } from '../time'
+import type { Effort } from './efforts'
 
 export const client = new OpenAI({
   apiKey: process.env.DEEPINFRA_API_KEY,
@@ -19,8 +20,7 @@ const verifierSystem = readFileSync(
 ).trim()
 
 
-export const efforts = ['low', 'medium', 'high', 'xhigh', 'max'] as const
-export type Effort = (typeof efforts)[number]
+export { efforts, type Effort } from './efforts'
 
 export type TurnParams = {
   messages: readonly OpenAI.ChatCompletionMessageParam[]
