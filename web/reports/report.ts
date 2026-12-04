@@ -3,20 +3,22 @@ import { z } from 'zod'
 import { ConditionSchema } from '../../evals/schema'
 
 const byCondition = z.record(z.string(), z.number())
+const byCase = z.record(z.string(), byCondition)
 
 const CriterionSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('faults'),
     name: z.string(),
     tenet: z.string(),
-    values: byCondition,
+    values: byCase,
   }),
   z.object({
     type: z.literal('measure'),
     name: z.string(),
     tenet: z.string(),
     unit: z.string(),
-    values: byCondition,
+    overall: byCondition,
+    values: byCase,
   }),
 ])
 
@@ -26,7 +28,7 @@ export const ReportSchema = z.object({
   repliesPerCase: z.number(),
   conditions: z.array(ConditionSchema.extend({ name: z.string() })),
   criteria: z.array(CriterionSchema),
-  usage: z.object({ webCalls: byCondition, cost: byCondition }),
+  usage: z.object({ webCalls: byCase, cost: byCase }),
   notScored: z.array(z.string()),
   notes: z.array(z.string()),
 })
@@ -47,6 +49,16 @@ export const names = Object.keys(files)
 
 export function reportNamed(name: string) {
   return ReportSchema.safeParse(files[`../../evals/reports/${name}.json`])
+}
+
+export function sum(cases: Record<string, Record<string, number>>) {
+  const totals: Record<string, number> = {}
+  for (const values of Object.values(cases)) {
+    for (const [condition, value] of Object.entries(values)) {
+      totals[condition] = (totals[condition] ?? 0) + value
+    }
+  }
+  return totals
 }
 
 export function colour(i: number) {

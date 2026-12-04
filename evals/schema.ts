@@ -5,6 +5,11 @@ import { efforts } from '../src/ai/efforts'
 
 export const CaseSchema = z.object({
   name: z.string(),
+  kind: z
+    .string()
+    .describe(
+      'A few neutral words on what sort of case it is, like "Shopping lookup", unlike any other case\'s. Public reports label the case with this, so it says nothing about the conversation',
+    ),
   channel: z.string(),
   now: z
     .string()

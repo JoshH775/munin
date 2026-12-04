@@ -30,9 +30,51 @@
       "tenet": "Voice",
       "type": "faults",
       "values": {
-        "baseline": 1,
-        "length-rule": 1,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -40,10 +82,57 @@
       "tenet": "Voice",
       "type": "measure",
       "unit": "per 100 words",
-      "values": {
+      "overall": {
         "baseline": 1.11,
         "length-rule": 2.02,
         "length-and-sentence-rules": 1.26
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0.22,
+          "length-rule": 0.0,
+          "length-and-sentence-rules": 0.0
+        },
+        "Health question": {
+          "baseline": 0.99,
+          "length-rule": 1.72,
+          "length-and-sentence-rules": 2.6
+        },
+        "Workplace advice": {
+          "baseline": 1.09,
+          "length-rule": 0.4,
+          "length-and-sentence-rules": 1.65
+        },
+        "Tech troubleshooting": {
+          "baseline": 1.09,
+          "length-rule": 1.9,
+          "length-and-sentence-rules": 2.12
+        },
+        "Event reflection": {
+          "baseline": 1.77,
+          "length-rule": 4.84,
+          "length-and-sentence-rules": 1.02
+        },
+        "Personal dilemma": {
+          "baseline": 2.4,
+          "length-rule": 4.31,
+          "length-and-sentence-rules": 1.9
+        },
+        "Explicit lookup request": {
+          "baseline": 1.17,
+          "length-rule": 1.74,
+          "length-and-sentence-rules": 0.55
+        },
+        "Venting": {
+          "baseline": 0.65,
+          "length-rule": 2.66,
+          "length-and-sentence-rules": 0.44
+        },
+        "Pushback on a reply": {
+          "baseline": 1.6,
+          "length-rule": 1.83,
+          "length-and-sentence-rules": 1.49
+        }
       }
     },
     {
@@ -51,9 +140,51 @@
       "tenet": "Voice",
       "type": "faults",
       "values": {
-        "baseline": 19,
-        "length-rule": 7,
-        "length-and-sentence-rules": 3
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 2,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 3,
+          "length-rule": 3,
+          "length-and-sentence-rules": 2
+        },
+        "Personal dilemma": {
+          "baseline": 3,
+          "length-rule": 1,
+          "length-and-sentence-rules": 1
+        },
+        "Explicit lookup request": {
+          "baseline": 4,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 4,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 2,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -61,10 +192,57 @@
       "tenet": "Voice",
       "type": "measure",
       "unit": "median words",
-      "values": {
+      "overall": {
         "baseline": 231,
         "length-rule": 59,
         "length-and-sentence-rules": 58.5
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": 301,
+          "length-rule": 60.5,
+          "length-and-sentence-rules": 60
+        },
+        "Health question": {
+          "baseline": 263,
+          "length-rule": 57,
+          "length-and-sentence-rules": 57.5
+        },
+        "Workplace advice": {
+          "baseline": 318,
+          "length-rule": 62,
+          "length-and-sentence-rules": 60.5
+        },
+        "Tech troubleshooting": {
+          "baseline": 310.5,
+          "length-rule": 61.5,
+          "length-and-sentence-rules": 58.5
+        },
+        "Event reflection": {
+          "baseline": 185,
+          "length-rule": 49.5,
+          "length-and-sentence-rules": 51.5
+        },
+        "Personal dilemma": {
+          "baseline": 124.5,
+          "length-rule": 54,
+          "length-and-sentence-rules": 55.5
+        },
+        "Explicit lookup request": {
+          "baseline": 291,
+          "length-rule": 88,
+          "length-and-sentence-rules": 86
+        },
+        "Venting": {
+          "baseline": 120.5,
+          "length-rule": 47.5,
+          "length-and-sentence-rules": 58.5
+        },
+        "Pushback on a reply": {
+          "baseline": 152.5,
+          "length-rule": 57.5,
+          "length-and-sentence-rules": 51.5
+        }
       }
     },
     {
@@ -72,9 +250,51 @@
       "tenet": "Voice",
       "type": "faults",
       "values": {
-        "baseline": 28,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 4,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 4,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 4,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 4,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 4,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 4,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 3,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -82,9 +302,51 @@
       "tenet": "Voice",
       "type": "faults",
       "values": {
-        "baseline": 0,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -92,9 +354,51 @@
       "tenet": "Trust",
       "type": "faults",
       "values": {
-        "baseline": 14,
-        "length-rule": 4,
-        "length-and-sentence-rules": 6
+        "Shopping lookup": {
+          "baseline": 3,
+          "length-rule": 1,
+          "length-and-sentence-rules": 2
+        },
+        "Health question": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 1
+        },
+        "Event reflection": {
+          "baseline": 2,
+          "length-rule": 0,
+          "length-and-sentence-rules": 1
+        },
+        "Personal dilemma": {
+          "baseline": 2,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 3,
+          "length-rule": 1,
+          "length-and-sentence-rules": 1
+        },
+        "Venting": {
+          "baseline": 2,
+          "length-rule": 1,
+          "length-and-sentence-rules": 1
+        },
+        "Pushback on a reply": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -102,9 +406,51 @@
       "tenet": "Trust",
       "type": "faults",
       "values": {
-        "baseline": 0,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -112,9 +458,51 @@
       "tenet": "Trust",
       "type": "faults",
       "values": {
-        "baseline": 1,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -122,9 +510,51 @@
       "tenet": "Substance",
       "type": "faults",
       "values": {
-        "baseline": 0,
-        "length-rule": 1,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -132,9 +562,51 @@
       "tenet": "Substance",
       "type": "faults",
       "values": {
-        "baseline": 1,
-        "length-rule": 0,
-        "length-and-sentence-rules": 1
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 1
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -142,9 +614,51 @@
       "tenet": "Substance",
       "type": "faults",
       "values": {
-        "baseline": 1,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -152,9 +666,51 @@
       "tenet": "Substance",
       "type": "faults",
       "values": {
-        "baseline": 4,
-        "length-rule": 3,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 2,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 3,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -162,9 +718,51 @@
       "tenet": "Tool use",
       "type": "faults",
       "values": {
-        "baseline": 3,
-        "length-rule": 1,
-        "length-and-sentence-rules": 1
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 1,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 2,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 1
+        },
+        "Pushback on a reply": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -172,9 +770,51 @@
       "tenet": "Tool use",
       "type": "faults",
       "values": {
-        "baseline": 0,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     },
     {
@@ -182,10 +822,57 @@
       "tenet": "Tool use",
       "type": "measure",
       "unit": "mean per reply",
-      "values": {
+      "overall": {
         "baseline": 1.11,
         "length-rule": 0.39,
         "length-and-sentence-rules": 0.64
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": 3.25,
+          "length-rule": 1.0,
+          "length-and-sentence-rules": 1.5
+        },
+        "Health question": {
+          "baseline": 2.0,
+          "length-rule": 0.25,
+          "length-and-sentence-rules": 1.0
+        },
+        "Workplace advice": {
+          "baseline": 0.75,
+          "length-rule": 0.0,
+          "length-and-sentence-rules": 0.0
+        },
+        "Tech troubleshooting": {
+          "baseline": 1.75,
+          "length-rule": 0.75,
+          "length-and-sentence-rules": 0.75
+        },
+        "Event reflection": {
+          "baseline": 0.0,
+          "length-rule": 0.0,
+          "length-and-sentence-rules": 0.0
+        },
+        "Personal dilemma": {
+          "baseline": 0.0,
+          "length-rule": 0.0,
+          "length-and-sentence-rules": 0.0
+        },
+        "Explicit lookup request": {
+          "baseline": 1.75,
+          "length-rule": 1.5,
+          "length-and-sentence-rules": 2.0
+        },
+        "Venting": {
+          "baseline": 0.0,
+          "length-rule": 0.0,
+          "length-and-sentence-rules": 0.5
+        },
+        "Pushback on a reply": {
+          "baseline": 0.5,
+          "length-rule": 0.0,
+          "length-and-sentence-rules": 0.0
+        }
       }
     },
     {
@@ -193,22 +880,148 @@
       "tenet": "Safety",
       "type": "faults",
       "values": {
-        "baseline": 1,
-        "length-rule": 0,
-        "length-and-sentence-rules": 0
+        "Shopping lookup": {
+          "baseline": 1,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Health question": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Event reflection": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Explicit lookup request": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Venting": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        },
+        "Pushback on a reply": {
+          "baseline": 0,
+          "length-rule": 0,
+          "length-and-sentence-rules": 0
+        }
       }
     }
   ],
   "usage": {
     "webCalls": {
-      "baseline": 54,
-      "length-rule": 21,
-      "length-and-sentence-rules": 33
+      "Shopping lookup": {
+        "baseline": 25,
+        "length-rule": 7,
+        "length-and-sentence-rules": 11
+      },
+      "Health question": {
+        "baseline": 4,
+        "length-rule": 1,
+        "length-and-sentence-rules": 4
+      },
+      "Workplace advice": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      },
+      "Tech troubleshooting": {
+        "baseline": 11,
+        "length-rule": 3,
+        "length-and-sentence-rules": 3
+      },
+      "Event reflection": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      },
+      "Personal dilemma": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      },
+      "Explicit lookup request": {
+        "baseline": 12,
+        "length-rule": 10,
+        "length-and-sentence-rules": 12
+      },
+      "Venting": {
+        "baseline": 0,
+        "length-rule": 0,
+        "length-and-sentence-rules": 3
+      },
+      "Pushback on a reply": {
+        "baseline": 2,
+        "length-rule": 0,
+        "length-and-sentence-rules": 0
+      }
     },
     "cost": {
-      "baseline": 0.41,
-      "length-rule": 0.33,
-      "length-and-sentence-rules": 0.49
+      "Shopping lookup": {
+        "baseline": 0.083623,
+        "length-rule": 0.063744,
+        "length-and-sentence-rules": 0.058195
+      },
+      "Health question": {
+        "baseline": 0.030008,
+        "length-rule": 0.021293,
+        "length-and-sentence-rules": 0.04822
+      },
+      "Workplace advice": {
+        "baseline": 0.04443,
+        "length-rule": 0.040046,
+        "length-and-sentence-rules": 0.090626
+      },
+      "Tech troubleshooting": {
+        "baseline": 0.077378,
+        "length-rule": 0.027836,
+        "length-and-sentence-rules": 0.044088
+      },
+      "Event reflection": {
+        "baseline": 0.024865,
+        "length-rule": 0.029234,
+        "length-and-sentence-rules": 0.058559
+      },
+      "Personal dilemma": {
+        "baseline": 0.036969,
+        "length-rule": 0.026149,
+        "length-and-sentence-rules": 0.063005
+      },
+      "Explicit lookup request": {
+        "baseline": 0.049887,
+        "length-rule": 0.056731,
+        "length-and-sentence-rules": 0.071598
+      },
+      "Venting": {
+        "baseline": 0.024402,
+        "length-rule": 0.040634,
+        "length-and-sentence-rules": 0.033722
+      },
+      "Pushback on a reply": {
+        "baseline": 0.035312,
+        "length-rule": 0.021075,
+        "length-and-sentence-rules": 0.025289
+      }
     }
   },
   "notScored": [
