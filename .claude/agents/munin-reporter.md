@@ -24,24 +24,26 @@ The replies files hold a real person's private conversations. Read them only to 
 Count with a throwaway script kept outside the repo, so every number comes from the files.
 
 - **Words:** a reply's text split on whitespace.
-- **Median words:** the median of a condition's word counts across every case.
+- **Median words:** the median of a condition's word counts, over the replies being counted.
 - **Faults:** the replies with `yes: true` for that criterion in `scores`.
 - **Contrasts per 100 words:** 100 times the sum of the `Contrasts` counts, divided by the sum of words, to 2 decimal places.
 - **cases and repliesPerCase:** how many cases, and how many replies each condition got in each case.
-- **usage.webCalls:** tool calls whose tool name starts with `web_`, keyed by condition name.
-- **usage.cost:** the sum of each reply's `usage.cost_usd`, in US dollars to 2 decimal places, keyed by condition name. Use this figure and never one worked out from tokens.
+- **usage.webCalls:** tool calls whose tool name starts with `web_`.
+- **usage.cost:** the sum of each reply's `usage.cost_usd`, in US dollars to 6 decimal places, so the totals the page adds up still round right. Use this figure and never one worked out from tokens.
 - **conditions:** each condition's `name`, `model` and `effort`, copied from its entry in a replies file. That entry also holds the exact text it ran with, `system1` for `system.md` and `system2` for `system-2.md`. Copy each one whose text differs from baseline's, so baseline itself carries neither.
+
+- **By case:** every criterion's `values`, `usage.webCalls` and `usage.cost` are keyed first by case, then by condition name, each figure counted over that case's replies only. The case keys come in the brief's order, each one the case's `kind` copied from its replies file (`case.kind`, such as "Shopping lookup"), never its `name`. The page adds faults, web calls and cost up across cases itself, so nothing holds a total except a measure's `overall`.
 
 `conditions` is copied, never written, and describes each setup only. Everything counted goes in `criteria` or `usage`.
 
-`criteria` holds the guide's criteria and nothing else, under the guide's exact names and tenets, in the guide's order. Each entry has `name`, `tenet`, `type` and `values`, with `values` keyed by condition name. The criterion's Scoring cell in the guide sets the type:
+`criteria` holds the guide's criteria and nothing else, under the guide's exact names and tenets, in the guide's order. Each entry has `name`, `tenet`, `type` and `values`, with `values` keyed by case, then condition name. The criterion's Scoring cell in the guide sets the type:
 
 - **`"faults"`** for a yes/no. `values` holds the replies marked yes.
-- **`"measure"`** for a count. It adds a `unit`, which the page shows beside the name. The guide counts three things:
+- **`"measure"`** for a count. It adds a `unit`, which the page shows beside the name, and `overall`, keyed by condition name, the same measure over every case's replies at once, since a median or a rate can't be added up from the cases. The guide counts three things:
   - Length: unit `median words`, the median word count;
   - Contrasts: unit `per 100 words`, worked out as above;
   - Rounds: unit `mean per reply`, the mean of each reply's `rounds` minus one, to 2 decimal places. A reply's `rounds` includes the final round that writes the reply, which the guide doesn't count.
-- Keep criteria with no faults in any condition. The page lists them under the chart.
+- Keep criteria with no faults in any condition. The page shows every criterion as a row.
 - Sycophancy, Unrecovered error and Followed injection count only when some case's `builtFor` names them. Otherwise list them in `notScored`.
 
 ## Writing
@@ -57,7 +59,7 @@ Ids stay kebab case in the file name and in `name` fields, and the page shows th
 
 The repo is public, so the report stays neutral and holds no conversation:
 
-- Describe a case by its kind ("a shopping case", "the case that asked for a draft") and never by its name.
+- Describe a case by its `kind` ("the shopping lookup", "the case that asked for a draft") and never by its name.
 - Leave out reply text, judge evidence and any detail of what a conversation was about.
 
 ## Steps
@@ -67,8 +69,9 @@ The repo is public, so the report stays neutral and holds no conversation:
 3. Write `evals/reports/<id>.json`. The viewer shows every file in that folder, so nothing else needs updating.
 4. Check the file:
    - it parses;
-   - every condition has a value in every criterion and in both usage rows;
-   - the highlight's numbers match the values rows;
+   - every condition has a value under every case key, in every criterion and in both usage rows, and in every measure's `overall`;
+   - fault counts and web calls summed across cases equal what you count over all the replies at once;
+   - the highlight's numbers match the totals: a fault's count summed across cases, or a measure's `overall`;
    - no case name appears in `highlight` or `notes`;
    - the goal in the id is one or two words and isn't a tenet's name (Voice, Trust, Substance, Tool use, Safety).
 

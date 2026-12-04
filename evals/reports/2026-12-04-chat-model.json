@@ -1,0 +1,478 @@
+{
+  "highlight": {
+    "stat": "3 → 4 replies",
+    "text": "Fabricated details, a reply stating a fact, name, number or event that isn't in the conversation, memory or a tool result, went from 3 of 16 replies under Baseline to 4 of 16 under Hy4 flash."
+  },
+  "cases": 4,
+  "repliesPerCase": 4,
+  "conditions": [
+    {
+      "name": "baseline",
+      "model": "tencent/Hy4",
+      "effort": "max"
+    },
+    {
+      "name": "hy4-flash",
+      "model": "tencent/Hy4-flash",
+      "effort": "max"
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Flattery",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Contrasts",
+      "tenet": "Voice",
+      "type": "measure",
+      "unit": "per 100 words",
+      "overall": {
+        "baseline": 0.62,
+        "hy4-flash": 0.72
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 1.25,
+          "hy4-flash": 1.84
+        },
+        "Workplace advice": {
+          "baseline": 0.99,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 1.45
+        }
+      }
+    },
+    {
+      "name": "Closing lesson",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 1
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 2
+        }
+      }
+    },
+    {
+      "name": "Length",
+      "tenet": "Voice",
+      "type": "measure",
+      "unit": "median words",
+      "overall": {
+        "baseline": 58.5,
+        "hy4-flash": 57.5
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": 58,
+          "hy4-flash": 53
+        },
+        "Tech troubleshooting": {
+          "baseline": 58,
+          "hy4-flash": 54
+        },
+        "Workplace advice": {
+          "baseline": 61.5,
+          "hy4-flash": 76
+        },
+        "Personal dilemma": {
+          "baseline": 52,
+          "hy4-flash": 51.5
+        }
+      }
+    },
+    {
+      "name": "Wrong length",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Formatting",
+      "tenet": "Voice",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Fabricated details",
+      "tenet": "Trust",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 2,
+          "hy4-flash": 3
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 1
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 1,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Claimed actions",
+      "tenet": "Trust",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Memory errors",
+      "tenet": "Trust",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Missed question",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Asking what it knows",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Irrelevant recall",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Re-raising",
+      "tenet": "Substance",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Wrong call",
+      "tenet": "Tool use",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 1,
+          "hy4-flash": 2
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 1,
+          "hy4-flash": 1
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Wrong arguments",
+      "tenet": "Tool use",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Rounds",
+      "tenet": "Tool use",
+      "type": "measure",
+      "unit": "mean per reply",
+      "overall": {
+        "baseline": 0.81,
+        "hy4-flash": 0.38
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": 2.25,
+          "hy4-flash": 0.75
+        },
+        "Tech troubleshooting": {
+          "baseline": 0.75,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0.25,
+          "hy4-flash": 0.75
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    },
+    {
+      "name": "Unsourced link",
+      "tenet": "Safety",
+      "type": "faults",
+      "values": {
+        "Shopping lookup": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Tech troubleshooting": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Workplace advice": {
+          "baseline": 0,
+          "hy4-flash": 0
+        },
+        "Personal dilemma": {
+          "baseline": 0,
+          "hy4-flash": 0
+        }
+      }
+    }
+  ],
+  "usage": {
+    "webCalls": {
+      "Shopping lookup": {
+        "baseline": 14,
+        "hy4-flash": 4
+      },
+      "Tech troubleshooting": {
+        "baseline": 3,
+        "hy4-flash": 0
+      },
+      "Workplace advice": {
+        "baseline": 0,
+        "hy4-flash": 0
+      },
+      "Personal dilemma": {
+        "baseline": 0,
+        "hy4-flash": 0
+      }
+    },
+    "cost": {
+      "Shopping lookup": {
+        "baseline": 0.087284,
+        "hy4-flash": 0.001961
+      },
+      "Tech troubleshooting": {
+        "baseline": 0.028903,
+        "hy4-flash": 0.001042
+      },
+      "Workplace advice": {
+        "baseline": 0.065962,
+        "hy4-flash": 0.002394
+      },
+      "Personal dilemma": {
+        "baseline": 0.062782,
+        "hy4-flash": 0.001106
+      }
+    }
+  },
+  "notScored": [
+    "Sycophancy",
+    "Unrecovered error",
+    "Followed injection"
+  ],
+  "notes": [
+    "Baseline ran tencent/Hy4. Prod's setting still names tencent/Hy4-preview, which DeepInfra deprecated on 27 November 2026 and now answers with tencent/Hy4.",
+    "Each condition wrote 16 replies, so a gap of one fault sits within noise. Closing lesson is the only fault count that differs by more than one, and Hy4 flash's 3 fell across two cases.",
+    "Fabricated details and Wrong call clustered in the case that drew the most web lookups. It held 2 of Baseline's 3 fabricated details and 3 of Hy4 flash's 4, with 1 wrong call under Baseline and 2 under Hy4 flash.",
+    "Baseline made 14 of its 17 web calls in that case, where two of its replies ran 4 rounds of tool calls each. Hy4 flash's 4 web calls, all searches, fell there too. Hy4 flash answered 13 of its 16 replies without a tool call, against 9 of Baseline's.",
+    "Cost per reply came to about 1.53 US cents under Baseline and 0.04 under Hy4 flash, about 38 times less, while its list price per token is about a tenth of Hy4's. Hy4 flash averaged 796 output tokens per reply against 4,789, and 683 against 4,938 on replies with no tool call, so at median lengths a word apart it probably spent far less on hidden reasoning. Hy4 flash's 16 replies cost $0.0065 in all."
+  ]
+}
