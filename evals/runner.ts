@@ -14,7 +14,7 @@ const usage = `Usage: pnpm eval:generate <case> <condition> [options]
 
   <case>         case name, read from evals/cases/<case>.json
   <condition>    condition name, read from evals/conditions/<condition>.json:
-                 { "model": "tencent/Hy4-preview", "effort": "max", "system1": "<text>", "system2": "<text>" }
+                 { "model": "tencent/Hy4-flash", "effort": "max", "system1": "<text>", "system2": "<text>" }
                  effort defaults to max. system1 and system2 are optional prompt text
                  that replaces system.md and system-2.md
   --replies <n>  replies to generate (default 5)

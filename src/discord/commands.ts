@@ -21,9 +21,9 @@ const config = new SlashCommandBuilder()
     o
       .setName('model')
       .setDescription('Set the app-wide chat model')
-      // chat models compared in evals/chat
+      // chat models compared in evals/reports
       .addChoices(
-        ...['tencent/Hy4-preview', 'zai-org/GLM-5.3', 'zai-org/GLM-5.2'].map((id) => ({
+        ...['tencent/Hy4-flash', 'tencent/Hy4', 'zai-org/GLM-5.3', 'zai-org/GLM-5.2'].map((id) => ({
           name: id,
           value: id,
         })),
