@@ -3,29 +3,33 @@
   import Row from '../components/Row.svelte'
   import Section from '../components/Section.svelte'
   import Swatch from '../components/Swatch.svelte'
+  import Tooltip from '../components/Tooltip.svelte'
+  import ByCase from './ByCase.svelte'
   import CriterionRow from './CriterionRow.svelte'
   import Figures from './Figures.svelte'
-  import { colour, words, type Criterion, type Report } from './report'
+  import { colour, sum, words, type Report } from './report'
 
   type Props = { report: Report }
   let { report }: Props = $props()
   let replies = $derived(report.cases * report.repliesPerCase)
-  let shown = $derived(report.criteria.filter((criterion) => !faultless(criterion)))
-  let clean = $derived(report.criteria.filter(faultless).map((criterion) => criterion.name))
-  let tenets = $derived([...Map.groupBy(shown, (criterion) => criterion.tenet)])
-
-  function faultless(criterion: Criterion) {
-    if (criterion.type !== 'faults') return false
-    return Object.values(criterion.values).every((count) => count === 0)
-  }
+  let tenets = $derived([...Map.groupBy(report.criteria, (criterion) => criterion.tenet)])
+  const cost = (value: number) => `$${value.toFixed(4)}`
 </script>
+
+{#snippet webCallsByCase()}
+  <ByCase cases={report.usage.webCalls} conditions={report.conditions} />
+{/snippet}
+
+{#snippet costByCase()}
+  <ByCase cases={report.usage.cost} conditions={report.conditions} format={cost} />
+{/snippet}
 
 <Section
   id="results"
   title="Results"
   sub="Bars count the replies the judge marked with each fault, out of {replies} per condition.
-    Rows of plain numbers are measures, in the unit beside the name. Every criterion is defined
-    in the eval guide, evals/munin-evals.typ."
+    Hover or click a row to see each case's figures, out of {report.repliesPerCase} replies. Rows of plain numbers are measures, in the unit beside the name. Every criterion is defined in the
+    eval guide, evals/munin-evals.typ."
 >
   <div class="mb-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
     {#each report.conditions as condition, i}
@@ -46,23 +50,20 @@
 
     <Group title="Usage">
       <Row label="Web calls">
-        <Figures values={report.usage.webCalls} conditions={report.conditions} />
+        <Tooltip tip={webCallsByCase}>
+          <Figures values={sum(report.usage.webCalls)} conditions={report.conditions} />
+        </Tooltip>
       </Row>
       <Row label="Cost">
-        <Figures
-          values={report.usage.cost}
-          conditions={report.conditions}
-          format={(cost) => `$${cost.toFixed(2)}`}
-        />
+        <Tooltip tip={costByCase}>
+          <Figures values={sum(report.usage.cost)} conditions={report.conditions} format={cost} />
+        </Tooltip>
       </Row>
     </Group>
   </div>
 
-  {#if clean.length}
-    <p class="mt-8 text-sm text-muted">No faults in any condition: {clean.join(', ')}.</p>
-  {/if}
   {#if report.notScored.length}
-    <p class="mt-2 text-sm text-muted">
+    <p class="mt-8 text-sm text-muted">
       Not scored, as no case was built for them: {report.notScored.join(', ')}.
     </p>
   {/if}
