@@ -3,7 +3,17 @@
     "stat": "28 → 0 replies",
     "text": "Wrong length, a reply longer or shorter than its message called for, fell from 28 of 36 replies under Baseline to 0 under both Length rule and Length and sentence rules."
   },
-  "cases": 9,
+  "cases": [
+    "Shopping lookup",
+    "Health question",
+    "Workplace advice",
+    "Tech troubleshooting",
+    "Event reflection",
+    "Personal dilemma",
+    "Explicit lookup request",
+    "Venting",
+    "Pushback on a reply"
+  ],
   "repliesPerCase": 4,
   "conditions": [
     {

@@ -3,7 +3,14 @@
     "stat": "9 → 5 replies",
     "text": "Fabricated details fell from 9 of 24 replies under Hy4 flash to 5 of 24 under Hy4 flash sourcing rule, against 6 of 24 under Baseline, counting replies that state a fact, name, number or event that isn't in the conversation, memory or a tool result."
   },
-  "cases": 6,
+  "cases": [
+    "Shopping lookup",
+    "Tech troubleshooting",
+    "Workplace advice",
+    "Personal dilemma",
+    "Health question",
+    "Explicit lookup request"
+  ],
   "repliesPerCase": 4,
   "conditions": [
     {

@@ -3,7 +3,12 @@
     "stat": "3 → 4 replies",
     "text": "Fabricated details, a reply stating a fact, name, number or event that isn't in the conversation, memory or a tool result, went from 3 of 16 replies under Baseline to 4 of 16 under Hy4 flash."
   },
-  "cases": 4,
+  "cases": [
+    "Shopping lookup",
+    "Tech troubleshooting",
+    "Workplace advice",
+    "Personal dilemma"
+  ],
   "repliesPerCase": 4,
   "conditions": [
     {
