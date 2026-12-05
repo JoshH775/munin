@@ -27,12 +27,12 @@ Count with a throwaway script kept outside the repo, so every number comes from 
 - **Median words:** the median of a condition's word counts, over the replies being counted.
 - **Faults:** the replies with `yes: true` for that criterion in `scores`.
 - **Contrasts per 100 words:** 100 times the sum of the `Contrasts` counts, divided by the sum of words, to 2 decimal places.
-- **cases and repliesPerCase:** how many cases, and how many replies each condition got in each case.
+- **cases:** every case's `kind`, copied from its replies file's `case.kind`, in the brief's order. **repliesPerCase:** how many replies each condition got in each case.
 - **usage.webCalls:** tool calls whose tool name starts with `web_`.
 - **usage.cost:** the sum of each reply's `usage.cost_usd`, in US dollars to 6 decimal places, so the totals the page adds up still round right. Use this figure and never one worked out from tokens.
 - **conditions:** each condition's `name`, `model` and `effort`, copied from its entry in a replies file. That entry also holds the exact text it ran with, `system1` for `system.md` and `system2` for `system-2.md`. Copy each one whose text differs from baseline's, so baseline itself carries neither.
 
-- **By case:** every criterion's `values`, `usage.webCalls` and `usage.cost` are keyed first by case, then by condition name, each figure counted over that case's replies only. The case keys come in the brief's order, each one the case's `kind` copied from its replies file (`case.kind`, such as "Shopping lookup"), never its `name`. The page adds faults, web calls and cost up across cases itself, so nothing holds a total except a measure's `overall`.
+- **By case:** every criterion's `values`, `usage.webCalls` and `usage.cost` are keyed first by case, then by condition name, each figure counted over that case's replies only. The case keys are the kinds listed in `cases`, in the same order, never a case's `name`. The page adds faults, web calls and cost up across cases itself, so nothing holds a total except a measure's `overall`.
 
 `conditions` is copied, never written, and describes each setup only. Everything counted goes in `criteria` or `usage`.
 
