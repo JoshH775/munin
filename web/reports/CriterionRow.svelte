@@ -4,18 +4,18 @@
   import Tooltip from '../components/Tooltip.svelte'
   import ByCase from './ByCase.svelte'
   import Figures from './Figures.svelte'
-  import { colour, sum, type Condition, type Criterion } from './report'
+  import { colour, sum, type CaseKind, type Condition, type Criterion } from './report'
 
-  type Props = { criterion: Criterion; conditions: Condition[]; replies: number }
-  let { criterion, conditions, replies }: Props = $props()
+  type Props = { criterion: Criterion; cases: CaseKind[]; conditions: Condition[]; replies: number }
+  let { criterion, cases, conditions, replies }: Props = $props()
 </script>
 
 {#snippet breakdown()}
-  <ByCase cases={criterion.values} {conditions} />
+  <ByCase {cases} values={criterion.values} {conditions} />
 {/snippet}
 
 {#if criterion.type === 'faults'}
-  {@const totals = sum(criterion.values)}
+  {@const totals = sum(criterion.values, conditions)}
   <Row label={criterion.name}>
     <Tooltip tip={breakdown}>
       <div class="grid gap-1">

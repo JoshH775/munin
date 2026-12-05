@@ -11,17 +11,17 @@
 
   type Props = { report: Report }
   let { report }: Props = $props()
-  let replies = $derived(report.cases * report.repliesPerCase)
+  let replies = $derived(report.cases.length * report.repliesPerCase)
   let tenets = $derived([...Map.groupBy(report.criteria, (criterion) => criterion.tenet)])
   const cost = (value: number) => `$${value.toFixed(4)}`
 </script>
 
-{#snippet webCallsByCase()}
-  <ByCase cases={report.usage.webCalls} conditions={report.conditions} />
+{#snippet webCallsBreakdown()}
+  <ByCase cases={report.cases} values={report.usage.webCalls} conditions={report.conditions} />
 {/snippet}
 
-{#snippet costByCase()}
-  <ByCase cases={report.usage.cost} conditions={report.conditions} format={cost} />
+{#snippet costBreakdown()}
+  <ByCase cases={report.cases} values={report.usage.cost} conditions={report.conditions} format={cost} />
 {/snippet}
 
 <Section
@@ -43,20 +43,20 @@
     {#each tenets as [tenet, criteria]}
       <Group title={tenet}>
         {#each criteria as criterion}
-          <CriterionRow {criterion} conditions={report.conditions} {replies} />
+          <CriterionRow {criterion} cases={report.cases} conditions={report.conditions} {replies} />
         {/each}
       </Group>
     {/each}
 
     <Group title="Usage">
       <Row label="Web calls">
-        <Tooltip tip={webCallsByCase}>
-          <Figures values={sum(report.usage.webCalls)} conditions={report.conditions} />
+        <Tooltip tip={webCallsBreakdown}>
+          <Figures values={sum(report.usage.webCalls, report.conditions)} conditions={report.conditions} />
         </Tooltip>
       </Row>
       <Row label="Cost">
-        <Tooltip tip={costByCase}>
-          <Figures values={sum(report.usage.cost)} conditions={report.conditions} format={cost} />
+        <Tooltip tip={costBreakdown}>
+          <Figures values={sum(report.usage.cost, report.conditions)} conditions={report.conditions} format={cost} />
         </Tooltip>
       </Row>
     </Group>
