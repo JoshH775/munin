@@ -2,33 +2,38 @@ import dayjs from 'dayjs'
 import { z } from 'zod'
 import { ConditionSchema } from '../../evals/schema'
 
-const byCondition = z.record(z.string(), z.number())
-const byCase = z.record(z.string(), byCondition)
+const ConditionName = z.string().brand<'ConditionName'>()
+const CaseKind = z.string().brand<'CaseKind'>()
+const CriterionName = z.string().brand<'CriterionName'>()
+const Tenet = z.enum(['Voice', 'Trust', 'Substance', 'Tool use', 'Safety'])
+const Unit = z.enum(['median words', 'per 100 words', 'mean per reply'])
+
+const values = z.record(CaseKind, z.record(ConditionName, z.number()))
 
 const CriterionSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('faults'),
-    name: z.string(),
-    tenet: z.string(),
-    values: byCase,
+    name: CriterionName,
+    tenet: Tenet,
+    values,
   }),
   z.object({
     type: z.literal('measure'),
-    name: z.string(),
-    tenet: z.string(),
-    unit: z.string(),
-    overall: byCondition,
-    values: byCase,
+    name: CriterionName,
+    tenet: Tenet,
+    unit: Unit,
+    overall: z.record(ConditionName, z.number()),
+    values,
   }),
 ])
 
 export const ReportSchema = z.object({
   highlight: z.object({ stat: z.string(), text: z.string() }),
-  cases: z.number(),
+  cases: z.array(CaseKind),
   repliesPerCase: z.number(),
-  conditions: z.array(ConditionSchema.extend({ name: z.string() })),
+  conditions: z.array(ConditionSchema.extend({ name: ConditionName })),
   criteria: z.array(CriterionSchema),
-  usage: z.object({ webCalls: byCase, cost: byCase }),
+  usage: z.object({ webCalls: values, cost: values }),
   notScored: z.array(z.string()),
   notes: z.array(z.string()),
 })
@@ -36,6 +41,8 @@ export const ReportSchema = z.object({
 export type Report = z.infer<typeof ReportSchema>
 export type Condition = Report['conditions'][number]
 export type Criterion = z.infer<typeof CriterionSchema>
+export type ConditionName = z.infer<typeof ConditionName>
+export type CaseKind = z.infer<typeof CaseKind>
 
 const files = import.meta.glob('../../evals/reports/*.json', {
   eager: true,
@@ -51,12 +58,10 @@ export function reportNamed(name: string) {
   return ReportSchema.safeParse(files[`../../evals/reports/${name}.json`])
 }
 
-export function sum(cases: Record<string, Record<string, number>>) {
-  const totals: Record<string, number> = {}
-  for (const values of Object.values(cases)) {
-    for (const [condition, value] of Object.entries(values)) {
-      totals[condition] = (totals[condition] ?? 0) + value
-    }
+export function sum(values: Criterion['values'], conditions: Condition[]) {
+  const totals: Record<ConditionName, number> = {}
+  for (const { name } of conditions) {
+    totals[name] = Object.values(values).reduce((total, figures) => total + figures[name], 0)
   }
   return totals
 }

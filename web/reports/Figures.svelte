@@ -1,9 +1,9 @@
 <script lang="ts">
   import Swatch from '../components/Swatch.svelte'
-  import { colour, type Condition } from './report'
+  import { colour, type Condition, type ConditionName } from './report'
 
   type Props = {
-    values: Record<string, number>
+    values: Record<ConditionName, number>
     conditions: Condition[]
     format?: (value: number) => string
   }
