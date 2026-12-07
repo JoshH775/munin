@@ -59,6 +59,7 @@ export interface Messages {
   created_at: Generated<import('dayjs').Dayjs>;
   id: string;
   kind: Generated<string>;
+  round_id: string | null;
   sent_at: import('dayjs').Dayjs;
   user_id: string;
   user_name: string;
@@ -92,6 +93,7 @@ export interface ToolLog {
   in_reply_to: string | null;
   input: Json;
   output: string | null;
+  round_id: string;
   tool: string;
 }
 
