@@ -40,7 +40,7 @@ export function searchMessagesTool() {
         since: since ? parseTime(since) : undefined,
       })
       return JSON.stringify(
-        results.map(({ created_at, kind, ...m }) => ({
+        results.map(({ created_at, kind, round_id, ...m }) => ({
           ...m,
           sent_at: m.sent_at.tz().format('YYYY-MM-DD HH:mm'),
         })),
@@ -58,8 +58,10 @@ export function toolLogTool(channelId: string) {
       'returned (cut short), and whether it failed or was blocked and why. Use it when asked what ' +
       'you did, why something went wrong, or how a tool has been behaving, and to recall what an ' +
       'earlier check found before running it again. Scoped to the current channel unless you pass ' +
-      '`channelId`. Newest first.',
+      '`channelId`. Newest first. Pass `id` to get one call with its full result, such as one cut ' +
+      'short earlier in the conversation.',
     inputSchema: z.object({
+      id: z.string().optional().describe('One call by id, returned with its full result.'),
       channelId: z.string().optional().describe('Channel to look at. Defaults to the current one.'),
       tool: z.string().optional().describe('Restrict to one tool by name.'),
       errorsOnly: z.boolean().optional().describe('Only calls that failed or were blocked.'),
@@ -70,9 +72,10 @@ export function toolLogTool(channelId: string) {
       limit: z.number().optional().describe('Maximum rows to return. Default is 50.'),
     }),
     readsUntrusted: true,
-    run: async ({ channelId: scope = channelId, tool, errorsOnly, since, limit = 50 }) => {
+    run: async ({ id, channelId: scope = channelId, tool, errorsOnly, since, limit = 50 }) => {
       const rows = await searchToolLog({
-        channelId: scope,
+        id,
+        channelId: id ? undefined : scope,
         tool,
         errorsOnly,
         since: since ? parseTime(since) : undefined,
@@ -80,12 +83,13 @@ export function toolLogTool(channelId: string) {
       })
       return JSON.stringify(
         rows.map((r) => ({
+          id: r.id,
           at: r.created_at.tz().format('YYYY-MM-DD HH:mm:ss'),
           tool: r.tool,
           ok: !r.error,
           ms: r.duration_ms,
           input: JSON.stringify(r.input).slice(0, 200),
-          ...(r.output && { output: r.output.slice(0, 1000) }),
+          ...(r.output && { output: id ? r.output : r.output.slice(0, 1000) }),
           ...(r.error && { error: r.error }),
         })),
       )
