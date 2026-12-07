@@ -1,13 +1,16 @@
+import { randomUUID } from 'node:crypto'
 import { Message, ChannelType, Client, type OmitPartialGroupDMChannel } from 'discord.js'
-import { turn, verify } from '../ai'
+import { verify } from '../ai'
+import { turn } from '../ai/turn'
 import { assembleContext } from '../ai/context'
+import { toChatTranscript } from '../ai/transcript'
 import { chatTools } from '../ai/tools'
 import { resolveSettings } from '../repositories/channelSettings'
 import { resolveMemory } from '../repositories/memory'
 import { getAppSettings } from '../repositories/appSettings'
-import { insertMessage, getConversation, toChatTranscript } from '../repositories/messages'
+import { insertMessage, upsertReply, getConversation } from '../repositories/messages'
 import { insertUsage } from '../repositories/usage'
-import { insertToolLog } from '../repositories/toolLog'
+import { insertToolLog, getChannelToolCalls } from '../repositories/toolLog'
 import { findUrls } from '../urls'
 import { dayjs } from '../time'
 import { splitForDiscord, postToolBreadcrumb } from './utils'
@@ -36,8 +39,9 @@ export async function messageHandler(
 
     log.info({ channelId, parentChannelId, user: message.author.username }, 'Message received')
 
-    const [history, settings, memory, app] = await Promise.all([
+    const [history, calls, settings, memory, app] = await Promise.all([
       getConversation({ channelId }),
+      getChannelToolCalls(channelId),
       resolveSettings(channelId),
       resolveMemory(channelId, parentChannelId),
       getAppSettings(),
@@ -48,7 +52,7 @@ export async function messageHandler(
       return
     }
 
-    const transcript = toChatTranscript(history, client.user!.id)
+    const transcript = toChatTranscript(history, calls, client.user!.id)
     const trustedUrls = new Set<string>()
     for (const m of history) {
       if (m.user_id === client.user!.id) continue
@@ -66,6 +70,7 @@ export async function messageHandler(
     const turnStart = Date.now()
 
     let typing: ReturnType<typeof setInterval> | null = null
+    let roundId = ''
     const stopTyping = () => {
       if (typing) clearInterval(typing)
       typing = null
@@ -83,6 +88,7 @@ export async function messageHandler(
       effort: app.effort,
       verify,
       onRoundStart: () => {
+        roundId = randomUUID()
         stopTyping() // never stack two intervals across rounds
         message.channel.sendTyping().catch(() => {})
         typing = setInterval(() => message.channel.sendTyping().catch(() => {}), 8000)
@@ -99,7 +105,17 @@ export async function messageHandler(
           log.info({ channelId, parts: parts.length }, 'Reply split across messages')
         }
         for (const part of parts) {
-          await message.channel.send(part)
+          const sent = await message.channel.send(part)
+          // Runs after the echo and writes the round id if the echo write got there first. Bit racy.
+          await upsertReply({
+            id: sent.id,
+            channel_id: channelId,
+            content: sent.content,
+            user_id: sent.author.id,
+            user_name: sent.author.username,
+            sent_at: dayjs(sent.createdAt),
+            round_id: roundId,
+          }).catch((err) => log.error({ err }, 'Reply insert failed'))
         }
       },
       onToolUse: async (tool, outcome) => {
@@ -112,6 +128,7 @@ export async function messageHandler(
           output: outcome.output,
           error: outcome.error,
           duration_ms: outcome.ms,
+          round_id: roundId,
         }).catch((err) => log.error({ err, tool: tool.function.name }, 'Tool log insert failed'))
       },
       tools,
