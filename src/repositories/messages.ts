@@ -4,7 +4,6 @@ import { db } from '../db/index'
 import { dayjs } from '../time'
 import { getLastEncodedAt } from './channelSettings'
 import type { Messages } from '../db/types'
-import type OpenAI from 'openai'
 
 // Resolves true only when a row was actually written.
 export async function insertMessage(message: Insertable<Messages>): Promise<boolean> {
@@ -15,6 +14,14 @@ export async function insertMessage(message: Insertable<Messages>): Promise<bool
     .onConflict((oc) => oc.column('id').doNothing()) // idempotent on the snowflake id
     .executeTakeFirst()
   return result.numInsertedOrUpdatedRows === 1n
+}
+
+export async function upsertReply(message: Insertable<Messages>): Promise<void> {
+  await db
+    .insertInto('messages')
+    .values(message)
+    .onConflict((oc) => oc.column('id').doUpdateSet({ round_id: message.round_id }))
+    .execute()
 }
 
 export async function updateMessageContent(id: string, content: string): Promise<void> {
@@ -77,21 +84,6 @@ export async function getChannelsToEncode(channelIds: string[]): Promise<string[
     if (lastMessage?.sent_at.isBefore(dayjs().subtract(30, 'minutes'))) due.push(id)
   }
   return due
-}
-
-export function toChatTranscript(
-  messages: Selectable<Messages>[],
-  botUserId: string,
-): OpenAI.ChatCompletionMessageParam[] {
-  const transcript = messages
-    // 'tool'/'thinking' are munin's status lines; contentless rows are attachments and embeds
-    .filter((m) => m.kind === 'chat' && m.content.trim())
-    .map((m): OpenAI.ChatCompletionMessageParam => ({
-      role: m.user_id === botUserId ? 'assistant' : 'user',
-      content: m.content,
-    }))
-
-  return transcript
 }
 
 export async function searchMessages(opts: {

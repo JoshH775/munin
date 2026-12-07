@@ -1,13 +1,11 @@
 import 'dotenv/config'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Tool } from './makeTool'
-import { executeTool, type ToolOutcome } from './executeTool'
+import type { ToolOutcome } from './executeTool'
 import { log } from '../logger'
 import OpenAI from 'openai'
 import z from 'zod'
 import { dayjs } from '../time'
-import type { Effort } from './efforts'
 
 export const client = new OpenAI({
   apiKey: process.env.DEEPINFRA_API_KEY,
@@ -21,170 +19,6 @@ const verifierSystem = readFileSync(
 
 
 export { efforts, type Effort } from './efforts'
-
-export type TurnParams = {
-  messages: readonly OpenAI.ChatCompletionMessageParam[]
-  system: string | (() => string)
-  // per-run/per-user text that sits after the cached static system block
-  systemSuffix?: string
-  model: string
-  tools?: Tool<any>[]
-  maxTokens?: number
-  effort?: Effort
-  onRoundStart?: () => void
-  onToolUse?: (
-    tool: OpenAI.ChatCompletionMessageFunctionToolCall,
-    outcome: ToolOutcome,
-  ) => void | Promise<void>
-  onText?: (text: string) => void | Promise<void>
-  onThinking?: () => void
-  verify?: (outcomes: ToolOutcome[], response: string) => Promise<boolean>
-}
-
-export async function turn(params: TurnParams): Promise<{
-  messages: OpenAI.ChatCompletionMessageParam[]
-  usage: {
-    input_tokens: number
-    output_tokens: number
-    cache_read_input_tokens: number
-    cost_usd: number
-  }
-  rounds: number
-  truncated?: boolean
-}> {
-  const {
-    messages,
-    tools = [],
-    onToolUse,
-    onText,
-    onThinking,
-    onRoundStart,
-    model,
-    maxTokens = 16384,
-    effort,
-    system,
-    systemSuffix,
-    verify,
-  } = params
-  const definitions = tools.map((t) => t.definition)
-
-  let rounds = 0
-  let tainted = false
-  let retried = false
-  let temperature: number | undefined
-  const outcomes: ToolOutcome[] = []
-
-  const conversation: OpenAI.ChatCompletionMessageParam[] = [
-    { role: 'system' as const, content: system instanceof Function ? system() : system },
-    ...(systemSuffix ? [{ role: 'system' as const, content: systemSuffix }] : []),
-    ...messages,
-  ]
-
-  let usageTotals = {
-    input_tokens: 0,
-    output_tokens: 0,
-    cache_read_input_tokens: 0,
-    cost_usd: 0,
-  }
-
-  // rounds are API round trips, not conversational turns
-  for (let round = 0; round < 30; round++) {
-    rounds++
-    onRoundStart?.()
-
-    const response = await client.chat.completions.create({
-      messages: conversation,
-      model: model,
-      max_tokens: maxTokens,
-      tools: definitions,
-      ...(effort && { reasoning_effort: effort }),
-      ...(temperature != null && { temperature }),
-      tool_choice: 'auto',
-    })
-
-    usageTotals.input_tokens += response.usage?.prompt_tokens ?? 0
-    usageTotals.output_tokens += response.usage?.completion_tokens ?? 0
-    usageTotals.cache_read_input_tokens += response.usage?.prompt_tokens_details?.cached_tokens ?? 0
-    // DeepInfra's own figure for the response, cache discount included; not in the OpenAI types
-    usageTotals.cost_usd +=
-      (response.usage as { estimated_cost?: number } | undefined)?.estimated_cost ?? 0
-
-    const msg = response.choices[0].message
-    const reasoningContent = 'reasoning_content' in msg ? msg.reasoning_content : undefined
-
-    conversation.push({ role: 'assistant', content: msg.content, tool_calls: msg.tool_calls })
-
-    if (reasoningContent) onThinking?.()
-
-    const stopReason = response.choices[0].finish_reason
-
-    if (msg.content) {
-      const terminal = stopReason !== 'tool_calls'
-      const flagged = terminal && verify != null && !(await verify(outcomes, msg.content))
-      if (flagged && !retried) {
-        // Regenerate from the tool results already gathered, hotter, without re-running tools.
-        log.warn({ model }, 'Verifier flagged response, regenerating at higher temperature')
-        retried = true
-        temperature = 1.3
-        conversation.pop()
-        continue
-      }
-      if (flagged) {
-        log.warn({ model }, 'Verifier flagged retry, sending with caveat')
-        await onText?.(
-          msg.content +
-            "\n\n-# Couldn't verify the specifics above against my sources, so treat the exact figures with caution.",
-        )
-      } else {
-        await onText?.(msg.content)
-      }
-    }
-
-    const toolResults: OpenAI.ChatCompletionMessageParam[] = []
-
-    for (const toolCall of msg.tool_calls ?? []) {
-      if (toolCall.type !== 'function') {
-        log.warn({ toolCall }, 'Unexpected tool call type')
-        continue
-      }
-      const outcome = await executeTool(tools, toolCall, tainted)
-      await onToolUse?.(toolCall, outcome)
-      outcomes.push(outcome)
-      toolResults.push({
-        tool_call_id: toolCall.id,
-        content: outcome.output,
-        role: 'tool',
-      })
-      tainted ||= outcome.tainted
-    }
-
-    if (stopReason === 'length') {
-      log.warn({ maxTokens }, 'Hit max_tokens, output truncated')
-      return {
-        messages: conversation,
-        usage: usageTotals,
-        rounds,
-        truncated: true,
-      }
-    }
-
-    if (stopReason !== 'tool_calls') {
-      return {
-        messages: conversation,
-        usage: usageTotals,
-        rounds,
-      }
-    }
-
-    conversation.push(...toolResults)
-  }
-
-  return {
-    messages: conversation,
-    usage: usageTotals,
-    rounds,
-  }
-}
 
 export async function verify(outcomes: ToolOutcome[], response: string): Promise<boolean> {
   const VerifierSchema = z.object({

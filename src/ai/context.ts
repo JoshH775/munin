@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type OpenAI from 'openai'
 import type { Dayjs } from 'dayjs'
-import type { TurnParams } from './index'
+import type { TurnParams } from './turn'
 
 const system1 = readFileSync(
   fileURLToPath(new URL('../../system.md', import.meta.url)),
