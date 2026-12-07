@@ -50,6 +50,7 @@ export async function getLatestMessage(
   return row ?? null
 }
 
+// A thread started from a message shares that message's id, so the message opens its conversation.
 export async function getConversation({
   channelId,
 }: {
@@ -58,7 +59,7 @@ export async function getConversation({
   return db
     .selectFrom('messages')
     .selectAll()
-    .where('channel_id', '=', channelId)
+    .where((eb) => eb.or([eb('channel_id', '=', channelId), eb('id', '=', channelId)]))
     .orderBy('sent_at', 'asc')
     .execute()
 }
