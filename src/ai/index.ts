@@ -68,6 +68,23 @@ export async function verify(outcomes: ToolOutcome[], response: string): Promise
   }
 }
 
+export async function nameThread(message: string): Promise<string> {
+  const res = await client.chat.completions.create({
+    model: 'meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo',
+    temperature: 0,
+    max_tokens: 20,
+    messages: [
+      {
+        role: 'system',
+        content:
+          'You title chat threads. Reply with only a 2 to 5 word kebab-case title for the message, like buttermilk-substitutes. Never answer the message.',
+      },
+      { role: 'user', content: `<message>\n${message.slice(0, 1000)}\n</message>` },
+    ],
+  })
+  return res.choices[0].message.content!.trim()
+}
+
 export async function listModelIds(): Promise<string[]> {
   const res = await client.models.list()
   return res.data
