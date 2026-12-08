@@ -2,14 +2,14 @@ import { log } from '../logger'
 import { dayjs } from '../time'
 import type { Selectable } from 'kysely'
 import type { Messages } from '../db/types'
-import { insertUsage } from '../repositories/usage'
+import * as usage from '../repositories/usage'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { client } from '.'
 import type { Client, GuildMember, TextChannel, TextThreadChannel } from 'discord.js'
-import { getConversation } from '../repositories/messages'
-import { getMemory, writeEncoding } from '../repositories/memory'
-import { getLastEncodedAt } from '../repositories/channelSettings'
+import * as messages from '../repositories/messages'
+import * as memory from '../repositories/memory'
+import * as channelSettings from '../repositories/channelSettings'
 import z from 'zod'
 import { XMLParser } from 'fast-xml-parser'
 
@@ -78,7 +78,7 @@ async function encodeSemantic(opts: {
         },
       ],
     })
-    await insertUsage({
+    await usage.create({
       in_reply_to: null,
       model,
       effort: 'high',
@@ -121,9 +121,9 @@ export async function encodeChannel(
   encoding.add(channel.id)
   try {
     const [conversation, currentSemantic, lastEncoded, owner] = await Promise.all([
-      getConversation({ channelId: channel.id }),
-      getMemory(channel.id),
-      getLastEncodedAt(channel.id),
+      messages.listConversation({ channelId: channel.id }),
+      memory.get(channel.id),
+      channelSettings.getLastEncodedAt(channel.id),
       channel.guild.fetchOwner(),
     ])
 
@@ -139,7 +139,7 @@ export async function encodeChannel(
     })
 
     // null semantic (NO_CHANGE) still moves the watermark, or the same messages re-encode every run
-    await writeEncoding({
+    await memory.save({
       channelId: channel.id,
       semantic,
       // the last message read, not now: anything sent mid-encode stays for the next run

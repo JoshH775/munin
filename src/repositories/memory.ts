@@ -3,7 +3,7 @@ import type { Dayjs } from 'dayjs'
 import { dayjs } from '../time'
 
 // The tiered memory block for a channel: global + parent channel + this channel/thread, labelled.
-export async function resolveMemory(
+export async function resolve(
   channelId: string,
   parentChannelId: string | null,
 ): Promise<string> {
@@ -25,7 +25,7 @@ export async function resolveMemory(
     .join('\n\n')
 }
 
-export async function getMemory(channelId: string) {
+export async function get(channelId: string) {
   const row = await db
     .selectFrom('semantic_memory')
     .select(['content', 'description'])
@@ -34,7 +34,7 @@ export async function getMemory(channelId: string) {
   return row ? { content: row.content, description: row.description } : null
 }
 
-export async function writeEncoding(params: {
+export async function save(params: {
   channelId: string,
   semantic: { content: string, description: string } | null,
   lastEncodedAt: Dayjs,

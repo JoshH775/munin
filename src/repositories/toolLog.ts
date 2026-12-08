@@ -3,11 +3,11 @@ import type { Dayjs } from 'dayjs'
 import { db } from '../db/index'
 import type { ToolLog } from '../db/types'
 
-export async function insertToolLog(row: Insertable<ToolLog>): Promise<void> {
+export async function create(row: Insertable<ToolLog>): Promise<void> {
   await db.insertInto('tool_log').values(row).execute()
 }
 
-export async function getChannelToolCalls(channelId: string): Promise<Selectable<ToolLog>[]> {
+export async function listReplayable(channelId: string): Promise<Selectable<ToolLog>[]> {
   return db
     .selectFrom('tool_log')
     .selectAll()
@@ -17,7 +17,7 @@ export async function getChannelToolCalls(channelId: string): Promise<Selectable
     .execute()
 }
 
-export async function searchToolLog(opts: {
+export async function search(opts: {
   id?: string
   channelId?: string
   tool?: string

@@ -5,12 +5,12 @@ import { turn } from '../ai/turn'
 import { assembleContext } from '../ai/context'
 import { toChatTranscript } from '../ai/transcript'
 import { chatTools } from '../ai/tools'
-import { resolveSettings } from '../repositories/channelSettings'
-import { resolveMemory } from '../repositories/memory'
-import { getAppSettings } from '../repositories/appSettings'
-import { insertMessage, upsertReply, getConversation } from '../repositories/messages'
-import { insertUsage } from '../repositories/usage'
-import { insertToolLog, getChannelToolCalls } from '../repositories/toolLog'
+import * as channelSettings from '../repositories/channelSettings'
+import * as memory from '../repositories/memory'
+import * as appSettings from '../repositories/appSettings'
+import * as messages from '../repositories/messages'
+import * as usage from '../repositories/usage'
+import * as toolLog from '../repositories/toolLog'
 import { findUrls } from '../urls'
 import { dayjs } from '../time'
 import { splitForDiscord, postToolBreadcrumb } from './utils'
@@ -26,7 +26,7 @@ export async function messageHandler(
   const parentChannelId = message.channel.isThread() ? message.channel.parentId : null
   try {
     const own = message.author.id === client.user?.id
-    await insertMessage({
+    await messages.create({
       channel_id: channelId,
       content: message.content,
       user_id: message.author.id,
@@ -39,7 +39,7 @@ export async function messageHandler(
 
     log.info({ channelId, parentChannelId, user: message.author.username }, 'Message received')
 
-    const settings = await resolveSettings(channelId)
+    const settings = await channelSettings.get(channelId)
     if (!settings.enabled) {
       log.info({ channelId }, 'Channel disabled, ignoring message')
       return
@@ -56,11 +56,11 @@ export async function messageHandler(
       : message.channel
     if (opensThread) log.info({ channelId, threadId: channel.id }, 'Opened thread')
 
-    const [history, calls, memory, app] = await Promise.all([
-      getConversation({ channelId: channel.id }),
-      getChannelToolCalls(channel.id),
-      resolveMemory(channel.id, channel.isThread() ? channel.parentId : null),
-      getAppSettings(),
+    const [history, calls, memoryBlock, app] = await Promise.all([
+      messages.listConversation({ channelId: channel.id }),
+      toolLog.listReplayable(channel.id),
+      memory.resolve(channel.id, channel.isThread() ? channel.parentId : null),
+      appSettings.get(),
     ])
 
     const transcript = toChatTranscript(history, calls, client.user!.id)
@@ -86,12 +86,12 @@ export async function messageHandler(
       if (typing) clearInterval(typing)
       typing = null
     }
-    const { usage, truncated, rounds } = await turn({
+    const { usage: tokens, truncated, rounds } = await turn({
       ...assembleContext({
         channel,
         parent: channel.isThread() ? channel.parent : null,
         ephemeral: settings.ephemeral && !opensThread, // the new thread has no settings row
-        memory,
+        memory: memoryBlock,
         transcript,
         now: dayjs(message.createdAt),
       }),
@@ -118,7 +118,7 @@ export async function messageHandler(
         for (const part of parts) {
           const sent = await channel.send(part)
           // Runs after the echo and writes the round id if the echo write got there first. Bit racy.
-          await upsertReply({
+          await messages.upsertReply({
             id: sent.id,
             channel_id: channel.id,
             content: sent.content,
@@ -131,7 +131,7 @@ export async function messageHandler(
       },
       onToolUse: async (tool, outcome) => {
         used.set(tool.function.name, (used.get(tool.function.name) ?? 0) + 1)
-        await insertToolLog({
+        await toolLog.create({
           in_reply_to: message.id,
           channel_id: channel.id,
           tool: tool.function.name,
@@ -146,13 +146,13 @@ export async function messageHandler(
     }).finally(stopTyping)
     await postToolBreadcrumb({ channel, tools, used })
 
-    await insertUsage({
+    await usage.create({
       in_reply_to: message.id,
       effort: app.effort,
       model: app.chat_model,
-      input_tokens: usage.input_tokens,
-      output_tokens: usage.output_tokens,
-      cache_read_input_tokens: usage.cache_read_input_tokens,
+      input_tokens: tokens.input_tokens,
+      output_tokens: tokens.output_tokens,
+      cache_read_input_tokens: tokens.cache_read_input_tokens,
     })
 
     if (truncated) {
@@ -175,9 +175,9 @@ export async function messageHandler(
         rounds,
         ms: Date.now() - turnStart,
         tokens: {
-          in: usage.input_tokens,
-          out: usage.output_tokens,
-          cacheRead: usage.cache_read_input_tokens,
+          in: tokens.input_tokens,
+          out: tokens.output_tokens,
+          cacheRead: tokens.cache_read_input_tokens,
         },
         ...(truncated ? { truncated: true } : {}),
       },

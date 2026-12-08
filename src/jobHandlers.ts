@@ -7,19 +7,19 @@ import {
   type Client,
   type TextThreadChannel,
 } from 'discord.js'
-import { listEphemeralChannelIds } from './repositories/channelSettings'
-import { deleteMessages, getChannelsToEncode, getUnencodedMessages } from './repositories/messages'
-import { getDueReminders, markReminderSent } from './repositories/reminders'
+import * as channelSettings from './repositories/channelSettings'
+import * as messages from './repositories/messages'
+import * as reminders from './repositories/reminders'
 import { log } from './logger'
 import { dayjs } from './time'
 import type { Dayjs } from 'dayjs'
 import { encodeChannel } from './ai/encode'
 
 export async function sweepEphemeral(client: Client): Promise<void> {
-  for (const channelId of await listEphemeralChannelIds()) {
+  for (const channelId of await channelSettings.listEphemeral()) {
     
     // a chat still waiting on its encode keeps until the next night, or its notes would miss it
-    const unencoded = await getUnencodedMessages(channelId)
+    const unencoded = await messages.listUnencoded(channelId)
     if (unencoded.length) continue
 
     const channel = await client.channels.fetch(channelId)
@@ -30,7 +30,7 @@ export async function sweepEphemeral(client: Client): Promise<void> {
     // bulkDelete takes 100 at most, so keep going until a batch comes back short
     while (true) {
       const deleted = await channel.bulkDelete(100, true)
-      await deleteMessages([...deleted.keys()])
+      await messages.deleteMany([...deleted.keys()])
       cleared += deleted.size
       if (deleted.size < 100) break
     }
@@ -39,7 +39,7 @@ export async function sweepEphemeral(client: Client): Promise<void> {
 }
 
 export async function dispatchReminders(client: Client): Promise<void> {
-  const due = await getDueReminders()
+  const due = await reminders.listDue()
   if (due.length === 0) return
 
   for (const reminder of due) {
@@ -73,7 +73,7 @@ export async function dispatchReminders(client: Client): Promise<void> {
         content: `⏰ **Reminder**\n${reminder.content}${reminder.target ? `\n<@${reminder.target}>` : ''}`,
         components: [row],
       })
-      await markReminderSent(reminder.id)
+      await reminders.markSent(reminder.id)
       log.info({ reminderId: reminder.id }, 'Reminder delivered')
     } catch (err) {
       // Leave it pending so the next poll retries; don't mark sent on failure.
@@ -92,7 +92,7 @@ export async function sweepMemoryJob(client: Client, guild: Guild): Promise<void
   )
 
   const ready = channels.filter((c) => !sweepRetryAfter.get(c.id)?.isAfter(dayjs())) // failed recently, backing off
-  const due = await getChannelsToEncode(ready.map((c) => c.id))
+  const due = await messages.listChannelsToEncode(ready.map((c) => c.id))
   const targets = ready.filter((c) => due.includes(c.id))
 
   let remaining = targets.length // encodes still to finish this run, for the log

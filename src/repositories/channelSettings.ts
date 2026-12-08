@@ -7,7 +7,7 @@ export type ChannelSettings = {
   ephemeral: boolean
 }
 
-export async function resolveSettings(channelId: string): Promise<ChannelSettings> {
+export async function get(channelId: string): Promise<ChannelSettings> {
   const own = await db
     .selectFrom('channel_settings')
     .selectAll()
@@ -35,7 +35,7 @@ export async function setMuted(channelId: string, muted: boolean): Promise<void>
 }
 
 // remove settings rows for deleted channels/threads.
-export async function deleteSettings(channelIds: string[]): Promise<void> {
+export async function deleteMany(channelIds: string[]): Promise<void> {
   if (channelIds.length === 0) return
   await db.deleteFrom('channel_settings').where('channel_id', 'in', channelIds).execute()
 }
@@ -59,7 +59,7 @@ export async function toggleEphemeral(channelId: string): Promise<boolean> {
 }
 
 // channel ids currently flagged ephemeral (the 4am sweep's work list).
-export async function listEphemeralChannelIds(): Promise<string[]> {
+export async function listEphemeral(): Promise<string[]> {
   const rows = await db
     .selectFrom('channel_settings')
     .select('channel_id')

@@ -1,12 +1,6 @@
 import { Client, Events, GatewayIntentBits, Partials, type GuildTextBasedChannel } from 'discord.js'
-import {
-  deleteChannelMessages,
-  deleteMessages,
-  getLatestMessage,
-  insertMessage,
-  updateMessageContent,
-} from '../repositories/messages'
-import { deleteSettings } from '../repositories/channelSettings'
+import * as messages from '../repositories/messages'
+import * as channelSettings from '../repositories/channelSettings'
 import { fetchAllMessages, getAllThreads } from './utils'
 import { log } from '../logger'
 import { dayjs } from '../time'
@@ -43,29 +37,29 @@ export async function setupClient(): Promise<Client> {
     const message = updated.partial ? await updated.fetch().catch(() => null) : updated
     if (!message?.content.trim()) return
     log.info({ id: message.id }, 'Message edited')
-    await updateMessageContent(message.id, message.content)
+    await messages.setContent(message.id, message.content)
   })
 
   client.on(Events.MessageDelete, (message) => {
     log.info({ id: message.id }, 'Message deleted')
-    deleteMessages([message.id])
+    messages.deleteMany([message.id])
   })
 
-  client.on(Events.MessageBulkDelete, (messages) => {
-    log.info({ count: messages.size }, 'Bulk delete')
-    deleteMessages([...messages.keys()])
+  client.on(Events.MessageBulkDelete, (deleted) => {
+    log.info({ count: deleted.size }, 'Bulk delete')
+    messages.deleteMany([...deleted.keys()])
   })
 
   client.on(Events.ThreadDelete, async (thread) => {
     log.info({ threadId: thread.id }, 'Thread deleted')
-    await deleteChannelMessages(thread.id)
-    await deleteSettings([thread.id])
+    await messages.deleteForChannel(thread.id)
+    await channelSettings.deleteMany([thread.id])
   })
 
   client.on(Events.ChannelDelete, async (channel) => {
     log.info({ channelId: channel.id }, 'Channel deleted')
-    await deleteChannelMessages(channel.id)
-    await deleteSettings([channel.id])
+    await messages.deleteForChannel(channel.id)
+    await channelSettings.deleteMany([channel.id])
   })
 
   client.on(Events.InteractionCreate, async (interaction) => interactionHandler(interaction))
@@ -87,13 +81,13 @@ async function backfill(client: Client): Promise<void> {
   let messageCount = 0
 
   const backfillChannel = async (channel: GuildTextBasedChannel) => {
-    const latest = await getLatestMessage(channel.id)
+    const latest = await messages.getLatest(channel.id)
     if (BigInt(channel.lastMessageId ?? 0) <= BigInt(latest?.id ?? 0)) return
-    const messages = await fetchAllMessages(channel, latest?.id ?? null)
-    if (messages.length === 0) return
-    for (const message of messages) {
+    const fetched = await fetchAllMessages(channel, latest?.id ?? null)
+    if (fetched.length === 0) return
+    for (const message of fetched) {
       if (message.system) continue
-      const inserted = await insertMessage({
+      const inserted = await messages.create({
         channel_id: channel.id,
         content: message.content,
         user_name: message.author.username,

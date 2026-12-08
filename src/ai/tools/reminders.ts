@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { makeTool } from '../makeTool'
-import { insertNewReminder, deleteReminder, getPendingReminders } from '../../repositories/reminders'
+import * as reminders from '../../repositories/reminders'
 import { parseTime } from '../../time'
 import type { Client } from 'discord.js'
 
@@ -31,7 +31,7 @@ export function createReminderTool(client: Client, setById: string) {
         )
       }
       const when = parseTime(date)
-      const { id } = await insertNewReminder({
+      const { id } = await reminders.create({
         content,
         date: when,
         channel_id: channelId,
@@ -53,7 +53,7 @@ export function deleteReminderTool() {
       id: z.uuid().describe('The id of the reminder to delete.'),
     }),
     run: async ({ id }) => {
-      const deleted = await deleteReminder(id)
+      const deleted = await reminders.deletePending(id)
       return deleted > 0 ? `Deleted reminder ${id}.` : `No pending reminder with id ${id}.`
     },
   })
@@ -68,9 +68,9 @@ export function listRemindersTool() {
       'user what is scheduled or find the id to cancel one with delete_reminder.',
     inputSchema: z.object({}),
     run: async () => {
-      const reminders = await getPendingReminders()
-      if (reminders.length === 0) return 'No pending reminders.'
-      return reminders
+      const pending = await reminders.listPending()
+      if (pending.length === 0) return 'No pending reminders.'
+      return pending
         .map(
           (r) =>
             `${r.id} — ${r.date.tz().format('ddd D MMM YYYY HH:mm')} — ${r.channel_id ? `<#${r.channel_id}>` : 'default channel'} — ${r.content}`,

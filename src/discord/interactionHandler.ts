@@ -1,7 +1,7 @@
 import { log } from '../logger'
 import { type Interaction } from 'discord.js'
 import { match } from 'ts-pattern'
-import { markReminderReceived, snoozeReminder } from '../repositories/reminders'
+import * as reminders from '../repositories/reminders'
 import {
   handleConfigInteraction,
   handleMemoryInteraction,
@@ -17,7 +17,7 @@ export async function interactionHandler(interaction: Interaction): Promise<void
     await match({ action, id })
       .with({ action: 'reminder_ack' }, async ({ id }) => {
         try {
-          await markReminderReceived(id)
+          await reminders.markReceived(id)
           await interaction.update({
             content: `${interaction.message.content}\n-# Acknowledged by ${interaction.user.username}`,
             components: [],
@@ -29,7 +29,7 @@ export async function interactionHandler(interaction: Interaction): Promise<void
       })
       .with({ action: 'reminder_snooze_1hr' }, async ({ id }) => {
         try {
-          await snoozeReminder(id, 60)
+          await reminders.snooze(id, 60)
           await interaction.update({
             content: `${interaction.message.content}\n-# Snoozed for 1 hour`,
             components: [],
@@ -43,7 +43,7 @@ export async function interactionHandler(interaction: Interaction): Promise<void
       })
       .with({ action: 'reminder_snooze_5min' }, async ({ id }) => {
         try {
-          await snoozeReminder(id, 5)
+          await reminders.snooze(id, 5)
           await interaction.update({
             content: `${interaction.message.content}\n-# Snoozed for 5 minutes`,
             components: [],

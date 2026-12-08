@@ -2,11 +2,11 @@ import type { Insertable, Selectable } from 'kysely'
 import type { Dayjs } from 'dayjs'
 import { db } from '../db/index'
 import { dayjs } from '../time'
-import { getLastEncodedAt } from './channelSettings'
+import * as channelSettings from './channelSettings'
 import type { Messages } from '../db/types'
 
 // Resolves true only when a row was actually written.
-export async function insertMessage(message: Insertable<Messages>): Promise<boolean> {
+export async function create(message: Insertable<Messages>): Promise<boolean> {
   if (!message.content.trim()) return false // skip contentless messages (images, embeds, system events)
   const result = await db
     .insertInto('messages')
@@ -24,20 +24,20 @@ export async function upsertReply(message: Insertable<Messages>): Promise<void> 
     .execute()
 }
 
-export async function updateMessageContent(id: string, content: string): Promise<void> {
+export async function setContent(id: string, content: string): Promise<void> {
   await db.updateTable('messages').set({ content }).where('id', '=', id).execute()
 }
 
-export async function deleteMessages(ids: string[]): Promise<void> {
+export async function deleteMany(ids: string[]): Promise<void> {
   if (ids.length === 0) return
   await db.deleteFrom('messages').where('id', 'in', ids).execute()
 }
 
-export async function deleteChannelMessages(channelId: string): Promise<void> {
+export async function deleteForChannel(channelId: string): Promise<void> {
   await db.deleteFrom('messages').where('channel_id', '=', channelId).execute()
 }
 
-export async function getLatestMessage(
+export async function getLatest(
   channelId: string,
 ): Promise<{ id: string; sent_at: Dayjs } | null> {
   const row = await db
@@ -51,7 +51,7 @@ export async function getLatestMessage(
 }
 
 // A thread started from a message shares that message's id, so the message opens its conversation.
-export async function getConversation({
+export async function listConversation({
   channelId,
 }: {
   channelId: string
@@ -65,8 +65,8 @@ export async function getConversation({
 }
 
 // chat since the channel's last encode, all of it if it's never been encoded
-export async function getUnencodedMessages(channelId: string): Promise<Selectable<Messages>[]> {
-  const lastEncoded = await getLastEncodedAt(channelId)
+export async function listUnencoded(channelId: string): Promise<Selectable<Messages>[]> {
+  const lastEncoded = await channelSettings.getLastEncodedAt(channelId)
   return db
     .selectFrom('messages')
     .selectAll()
@@ -78,16 +78,16 @@ export async function getUnencodedMessages(channelId: string): Promise<Selectabl
 }
 
 // channels whose unencoded chat has been quiet for 30 minutes
-export async function getChannelsToEncode(channelIds: string[]): Promise<string[]> {
+export async function listChannelsToEncode(channelIds: string[]): Promise<string[]> {
   const due: string[] = []
   for (const id of channelIds) {
-    const lastMessage = (await getUnencodedMessages(id)).at(-1)
+    const lastMessage = (await listUnencoded(id)).at(-1)
     if (lastMessage?.sent_at.isBefore(dayjs().subtract(30, 'minutes'))) due.push(id)
   }
   return due
 }
 
-export async function searchMessages(opts: {
+export async function search(opts: {
   channelId?: string
   since?: Dayjs
   query?: string

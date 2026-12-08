@@ -7,10 +7,10 @@ import {
   SnowflakeUtil,
 } from 'discord.js'
 import { efforts, type Effort } from '../ai'
-import { resolveMemory } from '../repositories/memory'
-import { resolveSettings, setMuted, toggleEphemeral } from '../repositories/channelSettings'
-import { deleteMessages } from '../repositories/messages'
-import { getAppSettings, updateAppSettings } from '../repositories/appSettings'
+import * as memory from '../repositories/memory'
+import * as channelSettings from '../repositories/channelSettings'
+import * as messages from '../repositories/messages'
+import * as appSettings from '../repositories/appSettings'
 import { log } from '../logger'
 import { parseTime } from '../time'
 
@@ -36,7 +36,7 @@ const config = new SlashCommandBuilder()
       .addChoices(...efforts.map((e) => ({ name: e, value: e }))),
   )
 
-const memory = new SlashCommandBuilder()
+const memoryCommand = new SlashCommandBuilder()
   .setName('memory')
   .setDescription("View this channel's memory")
 
@@ -68,7 +68,7 @@ const clear = new SlashCommandBuilder()
       .setDescription('Delete everything after a London time (2026-09-14 13:00) or a message id'),
   )
 
-const commands = [config, memory, mute, unmute, ephemeral, clear]
+const commands = [config, memoryCommand, mute, unmute, ephemeral, clear]
 
 export async function handleConfigInteraction(
   interaction: ChatInputCommandInteraction,
@@ -78,7 +78,7 @@ export async function handleConfigInteraction(
 
   // No options → view the app defaults plus this channel's state.
   if (model === null && effort === null) {
-    const [app, s] = await Promise.all([getAppSettings(), resolveSettings(interaction.channelId)])
+    const [app, s] = await Promise.all([appSettings.get(), channelSettings.get(interaction.channelId)])
     const embed = new EmbedBuilder()
       .setTitle('Settings')
       .setColor(0x1e2547)
@@ -103,7 +103,7 @@ export async function handleConfigInteraction(
     changes.push(`effort → \`${effort}\``)
   }
 
-  await updateAppSettings(patch)
+  await appSettings.update(patch)
   await interaction.reply({
     content: `Updated ${changes.join(', ')}.`,
     flags: MessageFlags.Ephemeral,
@@ -114,7 +114,7 @@ export async function handleMemoryInteraction(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
   const parentChannelId = interaction.channel?.isThread() ? interaction.channel.parentId : null
-  const text = (await resolveMemory(interaction.channelId, parentChannelId)).trim()
+  const text = (await memory.resolve(interaction.channelId, parentChannelId)).trim()
   const embed = new EmbedBuilder()
     .setTitle('Memory')
     .setDescription(
@@ -125,7 +125,7 @@ export async function handleMemoryInteraction(
 }
 
 export async function handleMuteInteraction(interaction: ChatInputCommandInteraction) {
-  await setMuted(interaction.channelId, true)
+  await channelSettings.setMuted(interaction.channelId, true)
   log.info({ channelId: interaction.channelId }, 'Munin muted in channel')
   await interaction.reply({
     content: 'Munin muted in this channel.',
@@ -134,7 +134,7 @@ export async function handleMuteInteraction(interaction: ChatInputCommandInterac
 }
 
 export async function handleUnmuteInteraction(interaction: ChatInputCommandInteraction) {
-  await setMuted(interaction.channelId, false)
+  await channelSettings.setMuted(interaction.channelId, false)
   log.info({ channelId: interaction.channelId }, 'Munin unmuted in channel')
   await interaction.reply({
     content: 'Munin unmuted in this channel.',
@@ -145,7 +145,7 @@ export async function handleUnmuteInteraction(interaction: ChatInputCommandInter
 export async function handleEphemeralInteraction(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
-  const on = await toggleEphemeral(interaction.channelId)
+  const on = await channelSettings.toggleEphemeral(interaction.channelId)
   log.info(
     { channelId: interaction.channelId, ephemeral: on },
     `Channel ${on ? 'now' : 'no longer'} ephemeral`,
@@ -197,7 +197,7 @@ export async function handleClearInteraction(
     deleted = await channel.bulkDelete(count, true)
   }
 
-  await deleteMessages([...deleted.keys()])
+  await messages.deleteMany([...deleted.keys()])
   log.info({ channelId: channel.id, deleted: deleted.size }, 'Cleared messages')
   await interaction.reply({
     content:

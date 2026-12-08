@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { makeTool } from '../makeTool'
-import { searchMessages } from '../../repositories/messages'
-import { searchToolLog } from '../../repositories/toolLog'
+import * as messages from '../../repositories/messages'
+import * as toolLog from '../../repositories/toolLog'
 import { parseTime } from '../../time'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -33,7 +33,7 @@ export function searchMessagesTool() {
     }),
     run: async (args) => {
       const { query, channelId, limit = 50, since } = args
-      const results = await searchMessages({
+      const results = await messages.search({
         query,
         channelId,
         limit,
@@ -73,7 +73,7 @@ export function toolLogTool(channelId: string) {
     }),
     readsUntrusted: true,
     run: async ({ id, channelId: scope = channelId, tool, errorsOnly, since, limit = 50 }) => {
-      const rows = await searchToolLog({
+      const rows = await toolLog.search({
         id,
         channelId: id ? undefined : scope,
         tool,
