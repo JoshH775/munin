@@ -62,7 +62,7 @@ async function encodeSemantic(opts: {
   try {
     const res = await client.chat.completions.create({
       model,
-      max_tokens: 16000,
+      max_tokens: 32000,
       // DeepSeek only reasons when an effort is set
       reasoning_effort: 'high',
       messages: [
