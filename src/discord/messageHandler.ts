@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { Message, ChannelType, Client, type OmitPartialGroupDMChannel } from 'discord.js'
+import {
+  Message,
+  ChannelType,
+  Client,
+  type Channel,
+  type OmitPartialGroupDMChannel,
+} from 'discord.js'
 import { verify, nameThread } from '../ai'
 import { turn } from '../ai/turn'
 import { assembleContext } from '../ai/context'
@@ -35,6 +41,8 @@ export async function messageHandler(
       sent_at: dayjs(message.createdAt),
       kind: own && message.content.startsWith('-# ') ? 'tool' : 'chat',
     })
+    const sidebarChannel = message.channel.isThread() ? message.channel.parent : message.channel
+    floatToTop(sidebarChannel).catch((err) => log.error({ err, channelId }, 'Reorder failed'))
     if (own) return
 
     log.info({ channelId, parentChannelId, user: message.author.username }, 'Message received')
@@ -159,14 +167,6 @@ export async function messageHandler(
       await channel.send('**Turn limit reached, output truncated.**')
     }
 
-    const posted = message.channel
-    if (posted.type === ChannelType.GuildText && !settings.ephemeral) {
-      if (posted.position !== 0)
-        posted.setPosition(0).catch((err) => log.error({ err, channelId }, 'Reorder failed'))
-      if (posted.parent && posted.parent.position !== 0)
-        posted.parent.setPosition(0).catch((err) => log.error({ err, channelId }, 'Reorder failed'))
-    }
-
     log.info(
       {
         channelId: channel.id,
@@ -186,4 +186,13 @@ export async function messageHandler(
   } catch (err) {
     log.error({ err, channelId, parentChannelId }, 'Failed to handle message')
   }
+}
+
+async function floatToTop(channel: Channel | null) {
+  if (channel?.type !== ChannelType.GuildText) return
+  const isAtTop = channel.position === 0
+  if (isAtTop) return
+  const { ephemeral } = await channelSettings.get(channel.id)
+  if (ephemeral) return
+  await channel.setPosition(0)
 }
