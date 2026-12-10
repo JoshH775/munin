@@ -1,4 +1,4 @@
-import type { Client, Guild } from 'discord.js'
+import type { Guild } from 'discord.js'
 import type { Tool } from '../makeTool'
 import { tavilySearchTool, tavilyExtractTool } from './tavily'
 import { createReminderTool, deleteReminderTool, listRemindersTool } from './reminders'
@@ -21,7 +21,6 @@ export { startWorkTool } from './work'
 
 // The chat model's tools, shared by the message handler and the eval runner.
 export function chatTools(p: {
-  client: Client
   guild: Guild
   senderId: string
   channelId: string
@@ -30,21 +29,21 @@ export function chatTools(p: {
   return [
     tavilySearchTool(p.trustedUrls),
     tavilyExtractTool(p.trustedUrls),
-    createReminderTool(p.client, p.senderId),
+    createReminderTool(p.guild, p.senderId),
     deleteReminderTool(),
     listRemindersTool(),
-    deleteCategoryTool(p.client),
-    renameCategoryTool(p.client),
-    editChannelTool(p.client),
+    deleteCategoryTool(p.guild),
+    renameCategoryTool(p.guild),
+    editChannelTool(p.guild),
     searchMessagesTool(),
-    pinMessageTool(p.client),
-    postMessageTool(p.client),
-    editMessageTool(p.client),
-    setChannelCategoryTool(p.client),
+    pinMessageTool(p.guild),
+    postMessageTool(p.guild),
+    editMessageTool(p.guild),
+    setChannelCategoryTool(p.guild),
     toolLogTool(p.channelId),
     ...platesTools(),
     createChannelTool(p.guild),
     createThreadTool(p.guild),
-    channelTreeTool(p.client, p.guild),
+    channelTreeTool(p.guild),
   ]
 }

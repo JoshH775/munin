@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { CategoryChannel, ChannelType, type Client, type Guild, TextChannel } from 'discord.js'
+import { CategoryChannel, ChannelType, type Guild, TextChannel } from 'discord.js'
 import { makeTool } from '../makeTool'
 import { fetchNonBotUsers, getAllThreads } from '../../discord/utils'
 import { log } from '../../logger'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-export function channelTreeTool(client: Client, guild: Guild) {
+export function channelTreeTool(guild: Guild) {
   return makeTool({
     name: 'channel_tree',
     label: () => 'Looked at the channels',
@@ -15,7 +15,7 @@ export function channelTreeTool(client: Client, guild: Guild) {
     inputSchema: z.object({}),
     run: async () => {
       const threads = await getAllThreads(guild)
-      const textChannels = client.channels.cache
+      const textChannels = guild.channels.cache
         .values()
         .filter((c): c is TextChannel => c.type === ChannelType.GuildText)
         .toArray()
@@ -36,7 +36,7 @@ export function channelTreeTool(client: Client, guild: Guild) {
           .join('\n')
       }
 
-      const categories = client.channels.cache
+      const categories = guild.channels.cache
         .values()
         .filter((c): c is CategoryChannel => c.type === ChannelType.GuildCategory)
         .toArray()
@@ -140,7 +140,7 @@ export function createThreadTool(guild: Guild) {
   })
 }
 
-export function deleteCategoryTool(client: Client) {
+export function deleteCategoryTool(guild: Guild) {
   return makeTool({
     name: 'delete_category',
     label: (n) => `Deleted ${plural(n, 'category', 'categories')}`,
@@ -150,7 +150,7 @@ export function deleteCategoryTool(client: Client) {
       categoryId: z.string().describe('The id of the category to delete.'),
     }),
     run: async ({ categoryId }) => {
-      const category = client.channels.cache.get(categoryId)
+      const category = guild.channels.cache.get(categoryId)
       if (category?.type !== ChannelType.GuildCategory) {
         throw new Error(`No category found with id ${categoryId}.`)
       }
@@ -165,7 +165,7 @@ export function deleteCategoryTool(client: Client) {
   })
 }
 
-export function setChannelCategoryTool(client: Client) {
+export function setChannelCategoryTool(guild: Guild) {
   return makeTool({
     name: 'set_channel_category',
     label: (n) => `Moved ${plural(n, 'channel')}`,
@@ -181,13 +181,13 @@ export function setChannelCategoryTool(client: Client) {
         ),
     }),
     run: async ({ channelId, categoryId }) => {
-      const channel = client.channels.cache.get(channelId)
+      const channel = guild.channels.cache.get(channelId)
       if (channel?.type !== ChannelType.GuildText) {
         throw new Error(`No text channel found with id ${channelId}.`)
       }
       let categoryName: string | null = null
       if (categoryId !== null) {
-        const category = client.channels.cache.get(categoryId)
+        const category = guild.channels.cache.get(categoryId)
         if (category?.type !== ChannelType.GuildCategory) {
           throw new Error(`No category found with id ${categoryId}.`)
         }
@@ -201,7 +201,7 @@ export function setChannelCategoryTool(client: Client) {
   })
 }
 
-export function editChannelTool(client: Client) {
+export function editChannelTool(guild: Guild) {
   return makeTool({
     name: 'edit_channel',
     label: (n) => `Edited ${plural(n, 'channel')}`,
@@ -219,7 +219,7 @@ export function editChannelTool(client: Client) {
       topic: z.string().optional().describe('New topic, or an empty string to clear it.'),
     }),
     run: async ({ channelId, name, topic }) => {
-      const channel = client.channels.cache.get(channelId)
+      const channel = guild.channels.cache.get(channelId)
       if (channel?.type !== ChannelType.GuildText) {
         throw new Error(`No text channel found with id ${channelId}.`)
       }
@@ -232,7 +232,7 @@ export function editChannelTool(client: Client) {
   })
 }
 
-export function renameCategoryTool(client: Client) {
+export function renameCategoryTool(guild: Guild) {
   return makeTool({
     name: 'rename_category',
     label: (n) => `Renamed ${plural(n, 'category', 'categories')}`,
@@ -243,7 +243,7 @@ export function renameCategoryTool(client: Client) {
       newName: z.string().describe('The new name for the category.'),
     }),
     run: async ({ categoryId, newName }) => {
-      const category = client.channels.cache.get(categoryId)
+      const category = guild.channels.cache.get(categoryId)
       if (category?.type !== ChannelType.GuildCategory) {
         throw new Error(`No category found with id ${categoryId}.`)
       }
@@ -254,7 +254,7 @@ export function renameCategoryTool(client: Client) {
   })
 }
 
-export function postMessageTool(client: Client) {
+export function postMessageTool(guild: Guild) {
   return makeTool({
     name: 'post_message',
     description:
@@ -270,8 +270,8 @@ export function postMessageTool(client: Client) {
       return `Posted ${plural(n, 'message')}`
     },
     run: async ({ channelId, content }) => {
-      const channel = await client.channels.fetch(channelId).catch(() => null)
-      if (!channel || !channel.isTextBased() || channel.isDMBased()) {
+      const channel = await guild.channels.fetch(channelId).catch(() => null)
+      if (!channel || !channel.isTextBased()) {
         throw new Error(
           'No text channel or thread with that id. Call channel_tree for the list of ids.',
         )
@@ -282,7 +282,7 @@ export function postMessageTool(client: Client) {
   })
 }
 
-export function editMessageTool(client: Client) {
+export function editMessageTool(guild: Guild) {
   return makeTool({
     name: 'edit_message',
     description:
@@ -298,8 +298,8 @@ export function editMessageTool(client: Client) {
       return `Edited ${plural(n, 'message')}`
     },
     run: async ({ messageId, newContent, channelId }) => {
-      const channel = await client.channels.fetch(channelId).catch(() => null)
-      if (!channel || !channel.isTextBased() || channel.isDMBased()) {
+      const channel = await guild.channels.fetch(channelId).catch(() => null)
+      if (!channel || !channel.isTextBased()) {
         throw new Error(
           'No text channel or thread with that id. Call channel_tree for the list of ids.',
         )
@@ -314,7 +314,7 @@ export function editMessageTool(client: Client) {
   })
 }
 
-export function pinMessageTool(client: Client) {
+export function pinMessageTool(guild: Guild) {
   return makeTool({
     name: 'pin_message',
     description:
@@ -329,8 +329,8 @@ export function pinMessageTool(client: Client) {
       return `Pinned ${plural(n, 'message')}`
     },
     run: async ({ messageId, channelId }) => {
-      const channel = await client.channels.fetch(channelId).catch(() => null)
-      if (!channel || !channel.isTextBased() || channel.isDMBased()) {
+      const channel = await guild.channels.fetch(channelId).catch(() => null)
+      if (!channel || !channel.isTextBased()) {
         throw new Error(
           'No text channel or thread with that id. Call channel_tree for the list of ids.',
         )

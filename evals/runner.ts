@@ -6,7 +6,7 @@ import { turn } from '../src/ai/turn'
 import { assembleContext } from '../src/ai/context'
 import { chatTools } from '../src/ai/tools'
 import { findUrls } from '../src/urls'
-import type { Client, Guild } from 'discord.js'
+import type { Guild } from 'discord.js'
 import { CaseSchema, ConditionSchema, RepliesFileSchema, type Case, type Pack, type RepliesFile } from './schema'
 import { randomBytes } from 'node:crypto'
 
@@ -130,7 +130,6 @@ async function generateReply() {
   // capped at 10 calls per reply so a looping model can't run up Tavily
   let searches = 0
   const tools = chatTools({
-    client: {} as Client,
     guild: {} as Guild,
     senderId: '1442817365190450001',
     channelId,

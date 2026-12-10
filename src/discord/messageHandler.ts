@@ -78,7 +78,6 @@ export async function messageHandler(
       for (const url of findUrls(m.content)) trustedUrls.add(url)
     }
     const tools = chatTools({
-      client,
       guild: message.guild,
       senderId: message.author.id,
       channelId: channel.id,

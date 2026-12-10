@@ -2,11 +2,11 @@ import { z } from 'zod'
 import { makeTool } from '../makeTool'
 import * as reminders from '../../repositories/reminders'
 import { parseTime } from '../../time'
-import type { Client } from 'discord.js'
+import type { Guild } from 'discord.js'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-export function createReminderTool(client: Client, setById: string) {
+export function createReminderTool(guild: Guild, setById: string) {
   return makeTool({
     name: 'create_reminder',
     label: (n) => `Set ${plural(n, 'reminder')}`,
@@ -24,8 +24,8 @@ export function createReminderTool(client: Client, setById: string) {
       channelId: z.string().describe('The channel or thread to post the reminder in.'),
     }),
     run: async ({ content, date, channelId }) => {
-      const channel = await client.channels.fetch(channelId).catch(() => null)
-      if (!channel || !channel.isTextBased() || channel.isDMBased()) {
+      const channel = await guild.channels.fetch(channelId).catch(() => null)
+      if (!channel || !channel.isTextBased()) {
         throw new Error(
           'No text channel or thread with that id. Call channel_tree for the list of ids.',
         )
