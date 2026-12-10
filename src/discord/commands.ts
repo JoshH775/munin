@@ -17,7 +17,7 @@ import { parseTime } from '../time'
 
 const config = new SlashCommandBuilder()
   .setName('config')
-  .setDescription('View or set the app-wide model and effort')
+  .setDescription('View or set the app-wide model, effort and archive category')
   .addStringOption((o) =>
     o
       .setName('model')
@@ -41,6 +41,11 @@ const config = new SlashCommandBuilder()
       .setName('archive')
       .setDescription('Set the category quiet channels get archived into')
       .addChannelTypes(ChannelType.GuildCategory),
+  )
+  .addBooleanOption((o) =>
+    o
+      .setName('clear-archive')
+      .setDescription('Unset the archive category, so nothing gets archived'),
   )
 
 const memoryCommand = new SlashCommandBuilder()
@@ -83,10 +88,16 @@ export async function handleConfigInteraction(
   const model = interaction.options.getString('model')
   const effort = interaction.options.getString('effort')
   const archive = interaction.options.getChannel('archive', false, [ChannelType.GuildCategory])
+  const clearArchive = interaction.options.getBoolean('clear-archive') ?? false
 
   // No options → view the app defaults plus this channel's state.
-  if (model === null && effort === null && archive === null) {
+  const isViewOnly = model === null && effort === null && archive === null && !clearArchive
+  if (isViewOnly) {
     const [app, s] = await Promise.all([appSettings.get(), channelSettings.get(interaction.channelId)])
+    const archiveId = app.archive_category_id
+    const archiveCategory = archiveId ? interaction.guild?.channels.cache.get(archiveId) : undefined
+    const archiveLabel =
+      archiveId === null ? '_None set_' : (archiveCategory?.name ?? '_Deleted category_')
     const embed = new EmbedBuilder()
       .setTitle('Settings')
       .setColor(0x1e2547)
@@ -95,13 +106,13 @@ export async function handleConfigInteraction(
         { name: 'Effort', value: `\`${app.effort}\``, inline: true },
         { name: 'Replies here', value: s.enabled ? 'On' : 'Muted', inline: true },
         { name: 'Ephemeral', value: s.ephemeral ? 'Yes' : 'No', inline: true },
-        { name: 'Archive category', value: app.archive_category_id ?? '_None set_', inline: true },
+        { name: 'Archive category', value: archiveLabel, inline: true },
       )
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral })
     return
   }
 
-  const patch: { chat_model?: string; effort?: Effort, archive_category_id?: string } = {}
+  const patch: { chat_model?: string; effort?: Effort; archive_category_id?: string | null } = {}
   const changes: string[] = []
   if (model !== null) {
     patch.chat_model = model
@@ -111,7 +122,10 @@ export async function handleConfigInteraction(
     patch.effort = effort as Effort
     changes.push(`effort → \`${effort}\``)
   }
-  if (archive !== null) {
+  if (clearArchive) {
+    patch.archive_category_id = null
+    changes.push('archive category → none')
+  } else if (archive !== null) {
     patch.archive_category_id = archive.id
     changes.push(`archive category → \`${archive.name}\``)
   }
