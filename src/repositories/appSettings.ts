@@ -11,6 +11,7 @@ export async function get(): Promise<Selectable<AppSettings>> {
 export async function update(patch: {
   chat_model?: string
   effort?: Effort
+  archive_category_id?: string | null
 }): Promise<void> {
   await db.updateTable('app_settings').set(patch).execute()
 }
