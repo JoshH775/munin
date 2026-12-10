@@ -31,6 +31,7 @@ export interface _Migrations {
 }
 
 export interface AppSettings {
+  archive_category_id: string | null;
   chat_model: string;
   effort: EffortLevel;
   id: Generated<boolean>;

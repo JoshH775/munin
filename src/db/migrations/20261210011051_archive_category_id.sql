@@ -1,0 +1,1 @@
+alter table app_settings add column archive_category_id text;

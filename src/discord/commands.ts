@@ -1,4 +1,5 @@
 import {
+  ChannelType,
   type ChatInputCommandInteraction,
   Client,
   EmbedBuilder,
@@ -34,6 +35,12 @@ const config = new SlashCommandBuilder()
       .setName('effort')
       .setDescription('Set the app-wide effort')
       .addChoices(...efforts.map((e) => ({ name: e, value: e }))),
+  )
+  .addChannelOption((o) =>
+    o
+      .setName('archive')
+      .setDescription('Set the category quiet channels get archived into')
+      .addChannelTypes(ChannelType.GuildCategory),
   )
 
 const memoryCommand = new SlashCommandBuilder()
@@ -75,9 +82,10 @@ export async function handleConfigInteraction(
 ): Promise<void> {
   const model = interaction.options.getString('model')
   const effort = interaction.options.getString('effort')
+  const archive = interaction.options.getChannel('archive', false, [ChannelType.GuildCategory])
 
   // No options → view the app defaults plus this channel's state.
-  if (model === null && effort === null) {
+  if (model === null && effort === null && archive === null) {
     const [app, s] = await Promise.all([appSettings.get(), channelSettings.get(interaction.channelId)])
     const embed = new EmbedBuilder()
       .setTitle('Settings')
@@ -87,12 +95,13 @@ export async function handleConfigInteraction(
         { name: 'Effort', value: `\`${app.effort}\``, inline: true },
         { name: 'Replies here', value: s.enabled ? 'On' : 'Muted', inline: true },
         { name: 'Ephemeral', value: s.ephemeral ? 'Yes' : 'No', inline: true },
+        { name: 'Archive category', value: app.archive_category_id ?? '_None set_', inline: true },
       )
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral })
     return
   }
 
-  const patch: { chat_model?: string; effort?: Effort } = {}
+  const patch: { chat_model?: string; effort?: Effort, archive_category_id?: string } = {}
   const changes: string[] = []
   if (model !== null) {
     patch.chat_model = model
@@ -101,6 +110,10 @@ export async function handleConfigInteraction(
   if (effort !== null) {
     patch.effort = effort as Effort
     changes.push(`effort → \`${effort}\``)
+  }
+  if (archive !== null) {
+    patch.archive_category_id = archive.id
+    changes.push(`archive category → \`${archive.name}\``)
   }
 
   await appSettings.update(patch)
