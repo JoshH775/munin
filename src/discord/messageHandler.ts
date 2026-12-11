@@ -189,6 +189,9 @@ export async function messageHandler(
 
 async function floatToTop(channel: Channel | null) {
   if (channel?.type !== ChannelType.GuildText) return
+  const { archive_category_id: archiveId } = await appSettings.get()
+  const isArchived = archiveId !== null && channel.parentId === archiveId
+  if (isArchived) await channel.setParent(null, { lockPermissions: false })
   const isAtTop = channel.position === 0
   if (isAtTop) return
   const { ephemeral } = await channelSettings.get(channel.id)
