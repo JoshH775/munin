@@ -1,5 +1,6 @@
 import {
   Collection,
+  SnowflakeUtil,
   type AnyThreadChannel,
   type Channel,
   type ForumChannel,
@@ -10,7 +11,9 @@ import {
   type NewsChannel,
   type TextChannel,
 } from 'discord.js'
+import type { Dayjs } from 'dayjs'
 import type { Tool } from '../ai/makeTool'
+import { dayjs } from '../time'
 
 // Chunk text to fit Discord's 2000-char message limit, breaking on newlines where possible.
 export function splitForDiscord(text: string): string[] {
@@ -129,4 +132,8 @@ export async function getAllThreads(guild: Guild): Promise<AnyThreadChannel[]> {
   await Promise.all(jobs)
 
   return [...byId.values()]
+}
+
+export function snowflakeToDayjs(snowflake: string): Dayjs {
+  return dayjs(SnowflakeUtil.timestampFrom(snowflake))
 }
