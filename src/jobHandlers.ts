@@ -1,12 +1,5 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  Guild,
-  TextChannel,
-  type Client,
-  type TextThreadChannel,
-} from 'discord.js'
+import { ChannelType, TextChannel, type Client, type TextThreadChannel } from 'discord.js'
+import * as appSettings from './repositories/appSettings'
 import * as channelSettings from './repositories/channelSettings'
 import * as messages from './repositories/messages'
 import * as reminders from './repositories/reminders'
@@ -14,69 +7,43 @@ import { log } from './logger'
 import { dayjs } from './time'
 import type { Dayjs } from 'dayjs'
 import { encodeChannel } from './ai/encode'
+import { deliverReminder } from './discord/reminders'
+import { getAllThreads, snowflakeToDayjs } from './discord/utils'
+
+// Each job finds its own work and catches every item's failure, so one bad item can't stop the rest.
 
 export async function sweepEphemeral(client: Client): Promise<void> {
   for (const channelId of await channelSettings.listEphemeral()) {
-    
-    // a chat still waiting on its encode keeps until the next night, or its notes would miss it
-    const unencoded = await messages.listUnencoded(channelId)
-    if (unencoded.length) continue
+    try {
+      // a chat still waiting on its encode keeps until the next night, or its notes would miss it
+      const unencoded = await messages.listUnencoded(channelId)
+      if (unencoded.length) continue
 
-    const channel = await client.channels.fetch(channelId)
-    if (!channel || !channel.isTextBased() || channel.isDMBased()) continue
+      const channel = await client.channels.fetch(channelId)
+      if (!channel || !channel.isTextBased() || channel.isDMBased()) continue
 
-    let cleared = 0
+      let cleared = 0
 
-    // bulkDelete takes 100 at most, so keep going until a batch comes back short
-    while (true) {
-      const deleted = await channel.bulkDelete(100, true)
-      await messages.deleteMany([...deleted.keys()])
-      cleared += deleted.size
-      if (deleted.size < 100) break
+      // bulkDelete takes 100 at most, so keep going until a batch comes back short
+      while (true) {
+        const deleted = await channel.bulkDelete(100, true)
+        await messages.deleteMany([...deleted.keys()])
+        cleared += deleted.size
+        if (deleted.size < 100) break
+      }
+      if (cleared) log.info({ channelId, cleared }, 'Swept ephemeral channel')
+    } catch (err) {
+      log.error({ err, channelId }, 'Ephemeral sweep failed for channel')
     }
-    if (cleared) log.info({ channelId, cleared }, 'Swept ephemeral channel')
   }
 }
 
 export async function dispatchReminders(client: Client): Promise<void> {
-  const due = await reminders.listDue()
-  if (due.length === 0) return
-
-  for (const reminder of due) {
-    const targetChannelId = reminder.channel_id
-    if (!targetChannelId) {
-      log.warn({ reminderId: reminder.id }, 'Reminder has no channel')
-      continue
-    }
-    const channel = await client.channels.fetch(targetChannelId)
-    if (!channel || !channel.isTextBased() || channel.isDMBased()) {
-      log.warn({ reminderId: reminder.id, targetChannelId }, 'Reminder channel unavailable')
-      continue
-    }
-    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`reminder_ack:${reminder.id}`)
-        .setLabel('Got it')
-        .setStyle(ButtonStyle.Success),
-      new ButtonBuilder()
-        .setCustomId(`reminder_snooze_5min:${reminder.id}`)
-        .setLabel('Snooze 5 min')
-        .setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder()
-        .setCustomId(`reminder_snooze_1hr:${reminder.id}`)
-        .setLabel('Snooze 1 hour')
-        .setStyle(ButtonStyle.Secondary),
-    )
+  for (const reminder of await reminders.listDue()) {
     try {
-      // Flat text, not an embed: push notifications show `content` and would otherwise be blank.
-      await channel.send({
-        content: `⏰ **Reminder**\n${reminder.content}${reminder.target ? `\n<@${reminder.target}>` : ''}`,
-        components: [row],
-      })
-      await reminders.markSent(reminder.id)
-      log.info({ reminderId: reminder.id }, 'Reminder delivered')
+      await deliverReminder(client, reminder)
     } catch (err) {
-      // Leave it pending so the next poll retries; don't mark sent on failure.
+      // Left pending, so the next poll retries it.
       log.error({ err, reminderId: reminder.id }, 'Reminder delivery failed')
     }
   }
@@ -85,11 +52,11 @@ export async function dispatchReminders(client: Client): Promise<void> {
 // channels whose sweep failed, and when to try again; the watermark stays put so nothing is lost
 const sweepRetryAfter = new Map<string, Dayjs>()
 
-export async function sweepMemoryJob(client: Client, guild: Guild): Promise<void> {
+export async function sweepMemory(client: Client): Promise<void> {
   // the cache holds channels and threads, archived ones included, kept current by gateway events
-  const channels = [...guild.channels.cache.values()].filter(
-    (c): c is TextChannel | TextThreadChannel => c.isTextBased() && !c.isDMBased(),
-  )
+  const channels = [...client.guilds.cache.values()]
+    .flatMap((guild) => [...guild.channels.cache.values()])
+    .filter((c): c is TextChannel | TextThreadChannel => c.isTextBased() && !c.isDMBased())
 
   const ready = channels.filter((c) => !sweepRetryAfter.get(c.id)?.isAfter(dayjs())) // failed recently, backing off
   const due = await messages.listChannelsToEncode(ready.map((c) => c.id))
@@ -113,5 +80,38 @@ export async function sweepMemoryJob(client: Client, guild: Guild): Promise<void
         }
       }),
     )
+  }
+}
+
+export async function archiveQuietChannels(client: Client): Promise<void> {
+  const { archive_category_id: archiveId } = await appSettings.get()
+  if (archiveId === null) return
+
+  const monthAgo = dayjs().subtract(30, 'days')
+  for (const guild of client.guilds.cache.values()) {
+    const hasArchive = guild.channels.cache.get(archiveId)?.type === ChannelType.GuildCategory
+    if (!hasArchive) continue
+
+    const threads = await getAllThreads(guild)
+    const liveChannels = guild.channels.cache.filter(
+      (c): c is TextChannel => c.type === ChannelType.GuildText && c.parentId !== archiveId,
+    )
+    for (const channel of liveChannels.values()) {
+      try {
+        const ownThreads = threads.filter((t) => t.parentId === channel.id)
+        const isChannelOld = snowflakeToDayjs(channel.lastMessageId ?? channel.id).isBefore(
+          monthAgo,
+        )
+        const areThreadsOld = ownThreads.every((t) =>
+          snowflakeToDayjs(t.lastMessageId ?? t.id).isBefore(monthAgo),
+        )
+        if (isChannelOld && areThreadsOld) {
+          await channel.setParent(archiveId, { lockPermissions: false })
+          log.info({ channelId: channel.id, channelName: channel.name }, 'Archived quiet channel')
+        }
+      } catch (err) {
+        log.error({ err, channelId: channel.id }, 'Archiving failed for channel')
+      }
+    }
   }
 }
