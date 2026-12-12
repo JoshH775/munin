@@ -47,6 +47,7 @@ const ReplySchema = z.object({
     cache_read_input_tokens: z.number(),
     cost_usd: z.number(),
   }),
+  ms: z.number().describe('How long the reply took to generate, or -1 for replies from before it was measured'),
 })
 
 // Reply id, then criterion. yes and count appear as the criterion's Scoring cell calls for.
