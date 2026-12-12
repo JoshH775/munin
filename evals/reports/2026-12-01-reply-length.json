@@ -1032,6 +1032,60 @@
         "length-rule": 0.021075,
         "length-and-sentence-rules": 0.025289
       }
+    },
+    "replyTime": {
+      "overall": {
+        "baseline": -1,
+        "length-rule": -1,
+        "length-and-sentence-rules": -1
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Health question": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Workplace advice": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Tech troubleshooting": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Event reflection": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Personal dilemma": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Explicit lookup request": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Venting": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        },
+        "Pushback on a reply": {
+          "baseline": -1,
+          "length-rule": -1,
+          "length-and-sentence-rules": -1
+        }
+      }
     }
   },
   "notScored": [

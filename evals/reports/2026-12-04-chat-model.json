@@ -466,6 +466,30 @@
         "baseline": 0.062782,
         "hy4-flash": 0.001106
       }
+    },
+    "replyTime": {
+      "overall": {
+        "baseline": -1,
+        "hy4-flash": -1
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": -1,
+          "hy4-flash": -1
+        },
+        "Tech troubleshooting": {
+          "baseline": -1,
+          "hy4-flash": -1
+        },
+        "Workplace advice": {
+          "baseline": -1,
+          "hy4-flash": -1
+        },
+        "Personal dilemma": {
+          "baseline": -1,
+          "hy4-flash": -1
+        }
+      }
     }
   },
   "notScored": [

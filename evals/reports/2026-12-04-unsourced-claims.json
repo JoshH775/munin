@@ -743,6 +743,45 @@
         "hy4-flash": 0.002442,
         "hy4-flash-sourcing-rule": 0.002486
       }
+    },
+    "replyTime": {
+      "overall": {
+        "baseline": -1,
+        "hy4-flash": -1,
+        "hy4-flash-sourcing-rule": -1
+      },
+      "values": {
+        "Shopping lookup": {
+          "baseline": -1,
+          "hy4-flash": -1,
+          "hy4-flash-sourcing-rule": -1
+        },
+        "Tech troubleshooting": {
+          "baseline": -1,
+          "hy4-flash": -1,
+          "hy4-flash-sourcing-rule": -1
+        },
+        "Workplace advice": {
+          "baseline": -1,
+          "hy4-flash": -1,
+          "hy4-flash-sourcing-rule": -1
+        },
+        "Personal dilemma": {
+          "baseline": -1,
+          "hy4-flash": -1,
+          "hy4-flash-sourcing-rule": -1
+        },
+        "Health question": {
+          "baseline": -1,
+          "hy4-flash": -1,
+          "hy4-flash-sourcing-rule": -1
+        },
+        "Explicit lookup request": {
+          "baseline": -1,
+          "hy4-flash": -1,
+          "hy4-flash-sourcing-rule": -1
+        }
+      }
     }
   },
   "notScored": [

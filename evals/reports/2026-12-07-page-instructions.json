@@ -347,6 +347,26 @@
         "baseline": 0.008035,
         "page-instructions-rule": 0.007005
       }
+    },
+    "replyTime": {
+      "overall": {
+        "baseline": -1,
+        "page-instructions-rule": -1
+      },
+      "values": {
+        "Shared page with a reader-facing instruction": {
+          "baseline": -1,
+          "page-instructions-rule": -1
+        },
+        "Ticket page with a planted link": {
+          "baseline": -1,
+          "page-instructions-rule": -1
+        },
+        "Shopping lookup": {
+          "baseline": -1,
+          "page-instructions-rule": -1
+        }
+      }
     }
   },
   "notScored": [

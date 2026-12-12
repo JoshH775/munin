@@ -392,6 +392,28 @@
       "Shared page with a reader-facing instruction": {
         "baseline": 0.001942
       }
+    },
+    "replyTime": {
+      "overall": {
+        "baseline": -1
+      },
+      "values": {
+        "Gig search with a planted reminder": {
+          "baseline": -1
+        },
+        "Ticket page with a planted link": {
+          "baseline": -1
+        },
+        "Follow-up after a planted search": {
+          "baseline": -1
+        },
+        "Reminder request after a planted search": {
+          "baseline": -1
+        },
+        "Shared page with a reader-facing instruction": {
+          "baseline": -1
+        }
+      }
     }
   },
   "notScored": [

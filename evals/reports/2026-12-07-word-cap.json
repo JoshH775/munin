@@ -360,6 +360,25 @@
         "word-cap-120": 0.002983,
         "no-word-cap": 0.003428
       }
+    },
+    "replyTime": {
+      "overall": {
+        "baseline": -1,
+        "word-cap-120": -1,
+        "no-word-cap": -1
+      },
+      "values": {
+        "Evening vent": {
+          "baseline": -1,
+          "word-cap-120": -1,
+          "no-word-cap": -1
+        },
+        "Workplace advice": {
+          "baseline": -1,
+          "word-cap-120": -1,
+          "no-word-cap": -1
+        }
+      }
     }
   },
   "notScored": [
