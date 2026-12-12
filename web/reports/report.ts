@@ -33,7 +33,11 @@ export const ReportSchema = z.object({
   repliesPerCase: z.number(),
   conditions: z.array(ConditionSchema.extend({ name: ConditionName })),
   criteria: z.array(CriterionSchema),
-  usage: z.object({ webCalls: values, cost: values }),
+  usage: z.object({
+    webCalls: values,
+    cost: values,
+    replyTime: z.object({ overall: z.record(ConditionName, z.number()), values }),
+  }),
   notScored: z.array(z.string()),
   notes: z.array(z.string()),
 })
