@@ -30,9 +30,10 @@ Count with a throwaway script kept outside the repo, so every number comes from 
 - **cases:** every case's `kind`, copied from its replies file's `case.kind`, in the brief's order. **repliesPerCase:** how many replies each condition got in each case.
 - **usage.webCalls:** tool calls whose tool name starts with `web_`.
 - **usage.cost:** the sum of each reply's `usage.cost_usd`, in US dollars to 6 decimal places, so the totals the page adds up still round right. Use this figure and never one worked out from tokens.
+- **usage.replyTime:** each reply's `ms` is how long it took to generate, and -1 means it wasn't measured. `values` holds the median of a condition's measured replies in each case, in seconds to 1 decimal place, and `overall` the same median over every case's measured replies at once. A condition with no measured replies gets -1, which the page shows as unmeasured.
 - **conditions:** each condition's `name`, `model` and `effort`, copied from its entry in a replies file. That entry also holds the exact text it ran with, `system1` for `system.md` and `system2` for `system-2.md`. Copy each one whose text differs from baseline's, so baseline itself carries neither.
 
-- **By case:** every criterion's `values`, `usage.webCalls` and `usage.cost` are keyed first by case, then by condition name, each figure counted over that case's replies only. The case keys are the kinds listed in `cases`, in the same order, never a case's `name`. The page adds faults, web calls and cost up across cases itself, so nothing holds a total except a measure's `overall`.
+- **By case:** every criterion's `values`, `usage.webCalls`, `usage.cost` and `usage.replyTime.values` are keyed first by case, then by condition name, each figure counted over that case's replies only. The case keys are the kinds listed in `cases`, in the same order, never a case's `name`. The page adds faults, web calls and cost up across cases itself, so nothing holds a total except a measure's and `usage.replyTime`'s `overall`.
 
 `conditions` is copied, never written, and describes each setup only. Everything counted goes in `criteria` or `usage`.
 
@@ -70,7 +71,7 @@ The repo is public, so the report stays neutral and holds no conversation:
 3. Write `evals/reports/<id>.json`. The viewer shows every file in that folder, so nothing else needs updating.
 4. Check the file:
    - it parses;
-   - every condition has a value under every case key, in every criterion and in both usage rows, and in every measure's `overall`;
+   - every condition has a value under every case key, in every criterion and in every usage row, and in every measure's and `usage.replyTime`'s `overall`;
    - fault counts and web calls summed across cases equal what you count over all the replies at once;
    - the highlight's numbers match the totals: a fault's count summed across cases, or a measure's `overall`;
    - no case name appears in `highlight` or `notes`;
