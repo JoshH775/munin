@@ -14,6 +14,7 @@
   let replies = $derived(report.cases.length * report.repliesPerCase)
   let tenets = $derived([...Map.groupBy(report.criteria, (criterion) => criterion.tenet)])
   const cost = (value: number) => `$${value.toFixed(4)}`
+  const seconds = (value: number) => (value === -1 ? 'unmeasured' : `${value}s`)
 </script>
 
 {#snippet webCallsBreakdown()}
@@ -22,6 +23,10 @@
 
 {#snippet costBreakdown()}
   <ByCase cases={report.cases} values={report.usage.cost} conditions={report.conditions} format={cost} />
+{/snippet}
+
+{#snippet replyTimeBreakdown()}
+  <ByCase cases={report.cases} values={report.usage.replyTime.values} conditions={report.conditions} format={seconds} />
 {/snippet}
 
 <Section
@@ -57,6 +62,11 @@
       <Row label="Cost">
         <Tooltip tip={costBreakdown}>
           <Figures values={sum(report.usage.cost, report.conditions)} conditions={report.conditions} format={cost} />
+        </Tooltip>
+      </Row>
+      <Row label="Reply time" unit="median">
+        <Tooltip tip={replyTimeBreakdown}>
+          <Figures values={report.usage.replyTime.overall} conditions={report.conditions} format={seconds} />
         </Tooltip>
       </Row>
     </Group>
