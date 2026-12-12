@@ -9,6 +9,7 @@ import { findUrls } from '../src/urls'
 import type { Guild } from 'discord.js'
 import { CaseSchema, ConditionSchema, RepliesFileSchema, type Case, type Pack, type RepliesFile } from './schema'
 import { randomBytes } from 'node:crypto'
+import { dayjs } from '../src/time'
 
 const usage = `Usage: pnpm eval:generate <case> <condition> [options]
 
@@ -152,6 +153,7 @@ async function generateReply() {
   const texts: string[] = []
   const toolCalls: { tool: string; args: string; output: string }[] = []
 
+  const start = dayjs()
   const res = await turn({
     ...context,
     model,
@@ -174,6 +176,7 @@ async function generateReply() {
     text: texts.join('\n\n'),
     rounds: res.rounds,
     usage: res.usage,
+    ms: dayjs().diff(start),
     id: replyId,
   }
 
