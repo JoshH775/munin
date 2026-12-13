@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type OpenAI from 'openai'
 import { z } from 'zod'
 import { type Effort } from '../src/ai/index'
-import { turn } from '../src/ai/turn'
+import { agentLoop } from '../src/ai/agentLoop'
 import { makeTool, type Tool } from '../src/ai/makeTool'
 import { dayjs } from '../src/time'
 
@@ -259,10 +259,9 @@ for (const scenario of SCENARIOS) {
     log(`\n**${who}:** ${text}`)
   }
   try {
-    const { usage, rounds } = await turn({
+    const { usage, rounds } = await agentLoop({
       messages: scenario.messages,
-      model,
-      effort,
+      primary: { model, effort },
       system: persona,
       systemSuffix,
       tools: scenario.tools,

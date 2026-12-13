@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { z } from 'zod'
-import { turn } from '../src/ai/turn'
+import { agentLoop } from '../src/ai/agentLoop'
 import { assembleContext } from '../src/ai/context'
 import { chatTools } from '../src/ai/tools'
 import { findUrls } from '../src/urls'
@@ -154,10 +154,9 @@ async function generateReply() {
   const toolCalls: { tool: string; args: string; output: string }[] = []
 
   const start = dayjs()
-  const res = await turn({
+  const res = await agentLoop({
     ...context,
-    model,
-    effort,
+    primary: { model, effort },
     tools,
     onText: (text) => {
       texts.push(text)

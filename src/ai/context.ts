@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type OpenAI from 'openai'
 import type { Dayjs } from 'dayjs'
-import type { TurnParams } from './turn'
+import type { AgentLoopParams } from './agentLoop'
 
 const system1 = readFileSync(
   fileURLToPath(new URL('../../system.md', import.meta.url)),
@@ -26,7 +26,7 @@ export function assembleContext(p: {
   now: Dayjs
   system1?: string // replaces system.md
   system2?: string // replaces system-2.md
-}): Pick<TurnParams, 'system' | 'systemSuffix' | 'messages'> {
+}): Pick<AgentLoopParams, 'system' | 'systemSuffix' | 'messages'> {
   const systemSuffix = [
     p.parent
       ? `You are in ${p.channel.name} (id ${p.channel.id}), a thread of #${p.parent.name} (id ${p.parent.id}).`

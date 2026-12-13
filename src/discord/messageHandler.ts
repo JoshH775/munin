@@ -7,7 +7,7 @@ import {
   type OmitPartialGroupDMChannel,
 } from 'discord.js'
 import { verify, nameThread } from '../ai'
-import { turn } from '../ai/turn'
+import { agentLoop } from '../ai/agentLoop'
 import { assembleContext } from '../ai/context'
 import { toChatTranscript } from '../ai/transcript'
 import { chatTools } from '../ai/tools'
@@ -21,6 +21,8 @@ import { findUrls } from '../urls'
 import { dayjs } from '../time'
 import { splitForDiscord, postToolBreadcrumb } from './utils'
 import { log } from '../logger'
+
+const fallback = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'max' } as const
 
 export async function messageHandler(
   client: Client,
@@ -93,7 +95,13 @@ export async function messageHandler(
       if (typing) clearInterval(typing)
       typing = null
     }
-    const { usage: tokens, truncated, rounds } = await turn({
+    const primary = { model: app.chat_model, effort: app.effort }
+    const {
+      usage: tokens,
+      truncated,
+      rounds,
+      fellBack,
+    } = await agentLoop({
       ...assembleContext({
         channel,
         parent: channel.isThread() ? channel.parent : null,
@@ -102,8 +110,8 @@ export async function messageHandler(
         transcript,
         now: dayjs(message.createdAt),
       }),
-      model: app.chat_model,
-      effort: app.effort,
+      primary,
+      fallback,
       verify,
       onRoundStart: () => {
         roundId = randomUUID()
@@ -153,10 +161,12 @@ export async function messageHandler(
     }).finally(stopTyping)
     await postToolBreadcrumb({ channel, tools, used })
 
+    const answeredBy = fellBack ? fallback : primary
+
     await usage.create({
       in_reply_to: message.id,
-      effort: app.effort,
-      model: app.chat_model,
+      effort: answeredBy.effort,
+      model: answeredBy.model,
       input_tokens: tokens.input_tokens,
       output_tokens: tokens.output_tokens,
       cache_read_input_tokens: tokens.cache_read_input_tokens,
@@ -169,8 +179,8 @@ export async function messageHandler(
     log.info(
       {
         channelId: channel.id,
-        model: app.chat_model,
-        effort: app.effort,
+        model: answeredBy.model,
+        effort: answeredBy.effort,
         rounds,
         ms: Date.now() - turnStart,
         tokens: {
@@ -179,6 +189,7 @@ export async function messageHandler(
           cacheRead: tokens.cache_read_input_tokens,
         },
         ...(truncated ? { truncated: true } : {}),
+        ...(fellBack ? { fellBack: true } : {}),
       },
       'Replied',
     )
