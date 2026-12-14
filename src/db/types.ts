@@ -43,6 +43,7 @@ export interface ChannelSettings {
   ephemeral: Generated<boolean>;
   last_encoded_at: import('dayjs').Dayjs | null;
   muted: Generated<boolean>;
+  thread_of: string | null;
   updated_at: Generated<import('dayjs').Dayjs>;
 }
 

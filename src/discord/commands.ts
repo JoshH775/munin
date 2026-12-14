@@ -100,6 +100,11 @@ export async function handleConfigInteraction(
 
   const isViewOnly = model === null && effort === null && archive === null && !clearArchive
   if (isViewOnly) {
+    const parentChannelId = interaction.channel?.isThread() ? interaction.channel.parentId : null
+    await channelSettings.create([
+      ...(parentChannelId ? [{ id: parentChannelId, threadOf: null }] : []),
+      { id: interaction.channelId, threadOf: parentChannelId },
+    ])
     const [app, s] = await Promise.all([appSettings.get(), channelSettings.get(interaction.channelId)])
     const archiveId = app.archive_category_id
     const archiveCategory = archiveId ? interaction.guild?.channels.cache.get(archiveId) : undefined

@@ -8,21 +8,37 @@ export type ChannelSettings = {
 }
 
 export async function get(channelId: string): Promise<ChannelSettings> {
-  const own = await db
+  const row = await db
     .selectFrom('channel_settings')
     .selectAll()
     .where('channel_id', '=', channelId)
-    .executeTakeFirst()
+    .executeTakeFirstOrThrow()
 
-  return {
-    enabled: !own?.muted,
-    ephemeral: !!own?.ephemeral,
-  }
+  return { enabled: !row.muted, ephemeral: row.ephemeral }
 }
 
 export async function getLastEncodedAt(channelId: string): Promise<Dayjs | null> {
   const row = await db.selectFrom('channel_settings').select('last_encoded_at').where('channel_id', '=', channelId).executeTakeFirst()
   return row?.last_encoded_at ?? null
+}
+
+export async function create(channels: { id: string; threadOf: string | null }[]): Promise<void> {
+  if (!channels.length) return
+  await db
+    .insertInto('channel_settings')
+    .values(channels.map((c) => ({ channel_id: c.id, thread_of: c.threadOf })))
+    .onConflict((oc) =>
+      oc.column('channel_id').doUpdateSet((eb) => ({ thread_of: eb.ref('excluded.thread_of') })),
+    )
+    .execute()
+}
+
+export async function setLastEncodedAt(channelId: string, lastEncodedAt: Dayjs): Promise<void> {
+  await db
+    .insertInto('channel_settings')
+    .values({ channel_id: channelId, last_encoded_at: lastEncodedAt })
+    .onConflict((oc) => oc.column('channel_id').doUpdateSet({ last_encoded_at: lastEncodedAt }))
+    .execute()
 }
 
 export async function setMuted(channelId: string, muted: boolean): Promise<void> {

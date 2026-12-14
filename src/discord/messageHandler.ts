@@ -27,11 +27,15 @@ export async function messageHandler(
   message: OmitPartialGroupDMChannel<Message<boolean>>,
 ): Promise<void> {
   if (message.system) return
-  if (!message.inGuild()) return // no DM intent, so this only narrows the type
+  if (!message.inGuild()) return
   const channelId = message.channelId
   const parentChannelId = message.channel.isThread() ? message.channel.parentId : null
   try {
     const own = message.author.id === process.env.DISCORD_BOT_ID
+    await channelSettings.create([
+      ...(parentChannelId ? [{ id: parentChannelId, threadOf: null }] : []),
+      { id: channelId, threadOf: parentChannelId },
+    ])
     await messages.create({
       channel_id: channelId,
       content: message.content,

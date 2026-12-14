@@ -1,5 +1,4 @@
 import { db } from '../db'
-import type { Dayjs } from 'dayjs'
 import { dayjs } from '../time'
 
 export async function resolve(
@@ -33,24 +32,17 @@ export async function get(channelId: string) {
   return row ? { content: row.content, description: row.description } : null
 }
 
-export async function save(params: {
-  channelId: string,
-  semantic: { content: string, description: string } | null,
-  lastEncodedAt: Dayjs,
-}
-) {
-  const { channelId, semantic, lastEncodedAt } = params
-  await db.transaction().execute(async (trx) => {
-    // first: semantic_memory references channel_settings, which may have no row yet
-    await trx.insertInto('channel_settings').values({ channel_id: channelId, last_encoded_at: lastEncodedAt }).onConflict((oc) => oc.column('channel_id').doUpdateSet({ last_encoded_at: lastEncodedAt })).execute()
-
-    if (semantic) {
-      await trx
-        .insertInto('semantic_memory')
-        .values({ channel_id: channelId, content: semantic.content, description: semantic.description })
-        .onConflict((oc) => oc.column('channel_id').doUpdateSet({ content: semantic.content, description: semantic.description, updated_at: dayjs() }))
-        .execute()
-    }
-  })
+export async function save(channelId: string, semantic: { content: string; description: string }) {
+  await db
+    .insertInto('semantic_memory')
+    .values({ channel_id: channelId, content: semantic.content, description: semantic.description })
+    .onConflict((oc) =>
+      oc.column('channel_id').doUpdateSet({
+        content: semantic.content,
+        description: semantic.description,
+        updated_at: dayjs(),
+      }),
+    )
+    .execute()
 }
     
