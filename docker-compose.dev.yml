@@ -1,5 +1,3 @@
-# dev database + gateway UI — the pnpm db:* scripts target this file only,
-# so db:reset can never touch munin-prod's volume.
 name: munin-dev
 
 services:
@@ -22,7 +20,7 @@ services:
     ports:
       - '127.0.0.1:54323:4983'
     volumes:
-      - ./.gateway:/app # bind mount: connection config survives db:reset
+      - ./.gateway:/app
     depends_on:
       - db
 

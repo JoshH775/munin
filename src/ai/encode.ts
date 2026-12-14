@@ -53,7 +53,6 @@ async function encodeSemantic(opts: {
   isRetry?: boolean
 }) {
   const { channelName, owner, memory, transcript, isRetry = false } = opts
-  // cheap model first; the retry runs on the stronger one
   const model = isRetry ? 'zai-org/GLM-5.2' : 'deepseek-ai/DeepSeek-V4.1-Flash'
   const SemanticSchema = z.object({ memory: z.string().min(1), description: z.string().min(1) })
   const start = dayjs()

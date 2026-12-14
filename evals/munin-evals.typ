@@ -16,7 +16,6 @@
 #show figure.where(kind: raw): set figure.caption(position: top)
 #show: zebraw-init.with(lang-color: luma(235))
 #show: zebraw
-// #set raw(theme: none)
 
 #title[Munin Model Evaluation Guide]
 

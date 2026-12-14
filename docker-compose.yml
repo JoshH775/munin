@@ -1,4 +1,3 @@
-# prod database — run from /srv/munin. no reset script exists for this on purpose.
 name: munin-prod
 
 services:

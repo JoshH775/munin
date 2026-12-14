@@ -12,7 +12,6 @@ export async function resolve(
   const parent = parentChannelId ? memories.find((m) => m.channel_id === parentChannelId) : undefined
   const own = memories.find((m) => m.channel_id === channelId)
 
-  // fix the rendering
   return [
     global?.content.trim() && `# Global memory\n${global.content.trim()}`,
     parent?.content.trim() && `# Channel memory\n${parent.content.trim()}`,
