@@ -133,13 +133,11 @@ export async function encodeChannel(channel: TextChannel | TextThreadChannel) {
       transcript,
     })
 
-    // null semantic (NO_CHANGE) still moves the watermark, or the same messages re-encode every run
-    await memory.save({
-      channelId: channel.id,
-      semantic,
-      // the last message read, not now: anything sent mid-encode stays for the next run
-      lastEncodedAt: newMessages.at(-1)!.sent_at,
-    })
+    // notes before the watermark, so a failed watermark write re-encodes the messages instead of skipping them
+    if (semantic) await memory.save(channel.id, semantic)
+    // null semantic (NO_CHANGE) still moves the watermark, or the same messages re-encode every run;
+    // the last message read, not now, so anything sent mid-encode stays for the next run
+    await channelSettings.setLastEncodedAt(channel.id, newMessages.at(-1)!.sent_at)
   } finally {
     encoding.delete(channel.id)
   }

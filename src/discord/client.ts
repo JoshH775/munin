@@ -104,6 +104,9 @@ async function backfill(client: Client): Promise<void> {
       ...(await guild.channels.fetch()).values().filter((c) => !!c && c.isTextBased()),
       ...(await getAllThreads(guild)),
     ]
+    await channelSettings.create(
+      channels.map((c) => ({ id: c.id, threadOf: c.isThread() ? c.parentId : null })),
+    )
     for (const channel of channels) {
       backfillJobs.push(backfillChannel(channel))
     }
