@@ -62,7 +62,7 @@ export async function sweepMemory(client: Client): Promise<void> {
   const due = await messages.listChannelsToEncode(ready.map((c) => c.id))
   const targets = ready.filter((c) => due.includes(c.id))
 
-  let remaining = targets.length // encodes still to finish this run, for the log
+  let remaining = targets.length
   for (let i = 0; i < targets.length; i += 5) {
     await Promise.all(
       targets.slice(i, i + 5).map(async (c) => {

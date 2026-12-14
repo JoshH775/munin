@@ -19,7 +19,6 @@ import { platesTools } from './plates'
 
 export { startWorkTool } from './work'
 
-// The chat model's tools, shared by the message handler and the eval runner.
 export function chatTools(p: {
   guild: Guild
   senderId: string

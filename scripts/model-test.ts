@@ -19,7 +19,6 @@ if (!model || Number.isNaN(inCost) || Number.isNaN(outCost)) {
 const persona = readFileSync(fileURLToPath(new URL('../system.md', import.meta.url)), 'utf8').trim()
 const effort: Effort = 'high'
 
-// Tee output: console, plus a gitignored per-model markdown file under model-tests/ (fresh each run).
 const outDir = fileURLToPath(new URL('../model-tests/', import.meta.url))
 mkdirSync(outDir, { recursive: true })
 const logPath = outDir + model.replace(/\//g, '-') + '.test.md'

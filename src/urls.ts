@@ -2,7 +2,6 @@ import { LinkifyIt } from 'linkify-it'
 
 const linkify = new LinkifyIt()
 
-// Normalise a URL for exact-match comparison: drop the fragment, keep path and query intact.
 export function normalizeUrl(raw: string): string | null {
   try {
     const url = new URL(raw)
@@ -13,7 +12,6 @@ export function normalizeUrl(raw: string): string | null {
   }
 }
 
-// Normalised http(s) URLs found in arbitrary text.
 export function findUrls(text: string): string[] {
   const out: string[] = []
   for (const match of linkify.match(text) ?? []) {

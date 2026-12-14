@@ -5,13 +5,12 @@ import { dayjs } from '../time'
 import * as channelSettings from './channelSettings'
 import type { Messages } from '../db/types'
 
-// Resolves true only when a row was actually written.
 export async function create(message: Insertable<Messages>): Promise<boolean> {
   if (!message.content.trim()) return false // skip contentless messages (images, embeds, system events)
   const result = await db
     .insertInto('messages')
     .values(message)
-    .onConflict((oc) => oc.column('id').doNothing()) // idempotent on the snowflake id
+    .onConflict((oc) => oc.column('id').doNothing())
     .executeTakeFirst()
   return result.numInsertedOrUpdatedRows === 1n
 }
@@ -64,7 +63,6 @@ export async function listConversation({
     .execute()
 }
 
-// chat since the channel's last encode, all of it if it's never been encoded
 export async function listUnencoded(channelId: string): Promise<Selectable<Messages>[]> {
   const lastEncoded = await channelSettings.getLastEncodedAt(channelId)
   return db

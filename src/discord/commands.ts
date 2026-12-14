@@ -98,7 +98,6 @@ export async function handleConfigInteraction(
   const archive = interaction.options.getChannel('archive', false, [ChannelType.GuildCategory])
   const clearArchive = interaction.options.getBoolean('clear-archive') ?? false
 
-  // No options → view the app defaults plus this channel's state.
   const isViewOnly = model === null && effort === null && archive === null && !clearArchive
   if (isViewOnly) {
     const [app, s] = await Promise.all([appSettings.get(), channelSettings.get(interaction.channelId)])

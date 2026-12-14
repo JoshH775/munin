@@ -36,9 +36,7 @@ export function startWorkTool(channelName: string) {
           stdio: 'ignore',
         })
         return `A work session (${session}) is already running for this channel; leaving it alone. Attach with \`tmux attach -t ${session}\`.`
-      } catch {
-        // no session by that name; create one
-      }
+      } catch {}
       execFileSync('tmux', [
         'new-session',
         '-d',

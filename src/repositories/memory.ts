@@ -2,7 +2,6 @@ import { db } from '../db'
 import type { Dayjs } from 'dayjs'
 import { dayjs } from '../time'
 
-// The tiered memory block for a channel: global + parent channel + this channel/thread, labelled.
 export async function resolve(
   channelId: string,
   parentChannelId: string | null,

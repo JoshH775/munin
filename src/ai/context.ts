@@ -19,13 +19,13 @@ type ChannelInfo = { id: string; name: string }
 // System 2 (a prompt file) and system 3 (runtime facts) share one message after it.
 export function assembleContext(p: {
   channel: ChannelInfo
-  parent?: ChannelInfo | null // set when the channel is a thread
+  parent?: ChannelInfo | null
   ephemeral?: boolean
   memory: string
   transcript: OpenAI.ChatCompletionMessageParam[]
   now: Dayjs
-  system1?: string // replaces system.md
-  system2?: string // replaces system-2.md
+  system1?: string
+  system2?: string
 }): Pick<AgentLoopParams, 'system' | 'systemSuffix' | 'messages'> {
   const systemSuffix = [
     p.parent

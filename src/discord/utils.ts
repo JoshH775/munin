@@ -15,7 +15,6 @@ import type { Dayjs } from 'dayjs'
 import type { Tool } from '../ai/makeTool'
 import { dayjs } from '../time'
 
-// Chunk text to fit Discord's 2000-char message limit, breaking on newlines where possible.
 export function splitForDiscord(text: string): string[] {
   const parts: string[] = []
   let rest = text
@@ -95,7 +94,6 @@ export async function fetchNonBotUsers(guild: Guild): Promise<GuildMember[]> {
   return [...members.values()].filter((m) => !m.user.bot)
 }
 
-// every thread in a guild, active and archived, so a backfill misses nothing.
 export async function getAllThreads(guild: Guild): Promise<AnyThreadChannel[]> {
   const byId = new Map<string, AnyThreadChannel>()
   const add = (thread: AnyThreadChannel) => byId.set(thread.id, thread)

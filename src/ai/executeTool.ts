@@ -26,8 +26,6 @@ export async function executeTool(
     return { output: error, tainted: false, ms: dayjs().diff(start), error }
   }
 
-  // Once the turn has read untrusted content, refuse any tool that can reach an
-  // external destination for the rest of the turn.
   if (tool.arbitraryOutreach && tainted) {
     log.warn({ tool: name }, 'Tool blocked by exfil guardrail')
     const error = 'Blocked by exfil guardrail'

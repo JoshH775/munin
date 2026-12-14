@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { readdir, readFile } from 'node:fs/promises'
 import { Client } from 'pg'
 
-const command = process.argv[2] // argv: [node binary, script path, ...args]
+const command = process.argv[2]
 
 if (command !== 'push' && command !== 'reset') {
   console.error('usage: tsx scripts/migrate.ts <push|reset>')

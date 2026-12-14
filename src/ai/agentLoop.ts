@@ -11,7 +11,6 @@ export type ModelChoice = { model: string; effort?: Effort }
 export type AgentLoopParams = {
   messages: readonly OpenAI.ChatCompletionMessageParam[]
   system: string
-  // per-run/per-user text that sits after the cached static system block
   systemSuffix?: string
   primary: ModelChoice
   fallback?: ModelChoice
@@ -126,7 +125,6 @@ export async function agentLoop(params: AgentLoopParams): Promise<{
       const shouldRetry = isFlagged && !hasRetried
 
       if (shouldRetry) {
-        // Regenerate from the tool results already gathered, hotter, without re-running tools.
         log.warn(
           { model: primary.model },
           'Verifier flagged response, regenerating at higher temperature',

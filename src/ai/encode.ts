@@ -29,7 +29,6 @@ function parseXml(raw: string) {
   return xml.parse(safe)
 }
 
-// one transcript for both encoding calls, speakers named as the prompts expect
 function toTranscript(messages: Selectable<Messages>[], owner: GuildMember): string {
   const speaker = (m: Selectable<Messages>) =>
     m.user_id === process.env.DISCORD_BOT_ID
@@ -110,7 +109,6 @@ async function encodeSemantic(opts: {
   }
 }
 
-// channels mid-encoding, so the cron and /remember never run one twice at once
 const encoding = new Set<string>()
 
 export async function encodeChannel(channel: TextChannel | TextThreadChannel) {

@@ -26,7 +26,7 @@ const fallback = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'max' } as 
 export async function messageHandler(
   message: OmitPartialGroupDMChannel<Message<boolean>>,
 ): Promise<void> {
-  if (message.system) return // ignore discord system notices (thread created, pins, joins, …)
+  if (message.system) return
   if (!message.inGuild()) return // no DM intent, so this only narrows the type
   const channelId = message.channelId
   const parentChannelId = message.channel.isThread() ? message.channel.parentId : null
@@ -130,7 +130,6 @@ export async function messageHandler(
         }
         for (const part of parts) {
           const sent = await channel.send(part)
-          // Runs after the echo and writes the round id if the echo write got there first. Bit racy.
           await messages.upsertReply({
             id: sent.id,
             channel_id: channel.id,
