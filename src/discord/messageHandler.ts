@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import {
   Message,
   ChannelType,
-  Client,
   type Channel,
   type OmitPartialGroupDMChannel,
 } from 'discord.js'
@@ -25,7 +24,6 @@ import { log } from '../logger'
 const fallback = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'max' } as const
 
 export async function messageHandler(
-  client: Client,
   message: OmitPartialGroupDMChannel<Message<boolean>>,
 ): Promise<void> {
   if (message.system) return // ignore discord system notices (thread created, pins, joins, …)
@@ -33,7 +31,7 @@ export async function messageHandler(
   const channelId = message.channelId
   const parentChannelId = message.channel.isThread() ? message.channel.parentId : null
   try {
-    const own = message.author.id === client.user?.id
+    const own = message.author.id === process.env.DISCORD_BOT_ID
     await messages.create({
       channel_id: channelId,
       content: message.content,
@@ -56,7 +54,7 @@ export async function messageHandler(
     }
 
     // a typed @munin, not a reply that pings munin, so answering a reminder stays in the channel
-    const isMention = message.mentions.has(client.user!, {
+    const isMention = message.mentions.has(process.env.DISCORD_BOT_ID!, {
       ignoreEveryone: true,
       ignoreRepliedUser: true,
     })
@@ -73,10 +71,10 @@ export async function messageHandler(
       appSettings.get(),
     ])
 
-    const transcript = toChatTranscript(history, calls, client.user!.id)
+    const transcript = toChatTranscript(history, calls)
     const trustedUrls = new Set<string>()
     for (const m of history) {
-      if (m.user_id === client.user!.id) continue
+      if (m.user_id === process.env.DISCORD_BOT_ID) continue
       for (const url of findUrls(m.content)) trustedUrls.add(url)
     }
     const tools = chatTools({

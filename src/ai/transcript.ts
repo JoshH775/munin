@@ -11,7 +11,6 @@ type Entry =
 export function toChatTranscript(
   messages: Selectable<Messages>[],
   calls: Selectable<ToolLog>[],
-  botUserId: string,
 ): OpenAI.ChatCompletionMessageParam[] {
 
   const chat = messages.filter((m) => m.kind === 'chat' && m.content.trim())
@@ -45,7 +44,7 @@ export function toChatTranscript(
       .join('')
       .replaceAll('\u200B\n', '\n')
 
-    const isFromUser = groupMessages.some((m) => m.user_id !== botUserId)
+    const isFromUser = groupMessages.some((m) => m.user_id !== process.env.DISCORD_BOT_ID)
     const isTextOnly = groupCalls.length === 0
 
     if (isFromUser) transcript.push({ role: 'user', content })

@@ -67,7 +67,7 @@ export async function sweepMemory(client: Client): Promise<void> {
     await Promise.all(
       targets.slice(i, i + 5).map(async (c) => {
         try {
-          await encodeChannel(c, client)
+          await encodeChannel(c)
           sweepRetryAfter.delete(c.id)
           log.info({ channelId: c.id, channelName: c.name, remaining: --remaining }, 'Channel encoded')
         } catch (err) {

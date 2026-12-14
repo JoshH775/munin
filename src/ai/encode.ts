@@ -6,7 +6,7 @@ import * as usage from '../repositories/usage'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { client } from '.'
-import type { Client, GuildMember, TextChannel, TextThreadChannel } from 'discord.js'
+import type { GuildMember, TextChannel, TextThreadChannel } from 'discord.js'
 import * as messages from '../repositories/messages'
 import * as memory from '../repositories/memory'
 import * as channelSettings from '../repositories/channelSettings'
@@ -30,13 +30,13 @@ function parseXml(raw: string) {
 }
 
 // one transcript for both encoding calls, speakers named as the prompts expect
-function toTranscript(
-  messages: Selectable<Messages>[],
-  muninId: string,
-  owner: GuildMember,
-): string {
+function toTranscript(messages: Selectable<Messages>[], owner: GuildMember): string {
   const speaker = (m: Selectable<Messages>) =>
-    m.user_id === muninId ? 'Munin' : m.user_id === owner.id ? owner.displayName : m.user_name
+    m.user_id === process.env.DISCORD_BOT_ID
+      ? 'Munin'
+      : m.user_id === owner.id
+        ? owner.displayName
+        : m.user_name
   return (
     messages
       // 'tool'/'thinking' are munin's status lines; contentless rows are attachments and embeds
@@ -113,10 +113,7 @@ async function encodeSemantic(opts: {
 // channels mid-encoding, so the cron and /remember never run one twice at once
 const encoding = new Set<string>()
 
-export async function encodeChannel(
-  channel: TextChannel | TextThreadChannel,
-  discordClient: Client,
-) {
+export async function encodeChannel(channel: TextChannel | TextThreadChannel) {
   if (encoding.has(channel.id)) return
   encoding.add(channel.id)
   try {
@@ -129,7 +126,7 @@ export async function encodeChannel(
 
     const newMessages = conversation.filter((m) => !lastEncoded || m.sent_at.isAfter(lastEncoded))
     if (!newMessages.length) return
-    const transcript = toTranscript(newMessages, discordClient.user!.id, owner)
+    const transcript = toTranscript(newMessages, owner)
 
     const semantic = await encodeSemantic({
       channelName: channel.name,

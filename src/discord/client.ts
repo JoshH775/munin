@@ -11,7 +11,7 @@ import { messageHandler } from './messageHandler'
 // Logs in, registers commands and backfills; resolves once the bot is ready to take messages.
 export async function setupClient(): Promise<Client> {
   const token = process.env.DISCORD_BOT_TOKEN
-  if (!token) throw Error('Discord bot env vars not setup properly')
+  if (!token || !process.env.DISCORD_BOT_ID) throw Error('Discord bot env vars not setup properly')
 
   const client = new Client({
     intents: [
@@ -29,7 +29,7 @@ export async function setupClient(): Promise<Client> {
   let ready = false
 
   client.on(Events.MessageCreate, async (message) => {
-    if (ready) messageHandler(client, message)
+    if (ready) messageHandler(message)
   })
 
   client.on(Events.MessageUpdate, async (old, updated) => {
