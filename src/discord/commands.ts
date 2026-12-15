@@ -9,7 +9,7 @@ import {
 } from 'discord.js'
 import { efforts, type Effort } from '../ai'
 import * as memory from '../repositories/memory'
-import * as channelSettings from '../repositories/channelSettings'
+import * as channelMeta from '../repositories/channelMeta'
 import * as messages from '../repositories/messages'
 import * as appSettings from '../repositories/appSettings'
 import { log } from '../logger'
@@ -101,11 +101,11 @@ export async function handleConfigInteraction(
   const isViewOnly = model === null && effort === null && archive === null && !clearArchive
   if (isViewOnly) {
     const parentChannelId = interaction.channel?.isThread() ? interaction.channel.parentId : null
-    await channelSettings.create([
+    await channelMeta.create([
       ...(parentChannelId ? [{ id: parentChannelId, threadOf: null }] : []),
       { id: interaction.channelId, threadOf: parentChannelId },
     ])
-    const [app, s] = await Promise.all([appSettings.get(), channelSettings.get(interaction.channelId)])
+    const [app, s] = await Promise.all([appSettings.get(), channelMeta.get(interaction.channelId)])
     const archiveId = app.archive_category_id
     const archiveCategory = archiveId ? interaction.guild?.channels.cache.get(archiveId) : undefined
     const archiveLabel =
@@ -164,7 +164,7 @@ export async function handleMemoryInteraction(
 }
 
 export async function handleMuteInteraction(interaction: ChatInputCommandInteraction) {
-  await channelSettings.setMuted(interaction.channelId, true)
+  await channelMeta.setMuted(interaction.channelId, true)
   log.info({ channelId: interaction.channelId }, 'Munin muted in channel')
   await interaction.reply({
     content: 'Munin muted in this channel.',
@@ -173,7 +173,7 @@ export async function handleMuteInteraction(interaction: ChatInputCommandInterac
 }
 
 export async function handleUnmuteInteraction(interaction: ChatInputCommandInteraction) {
-  await channelSettings.setMuted(interaction.channelId, false)
+  await channelMeta.setMuted(interaction.channelId, false)
   log.info({ channelId: interaction.channelId }, 'Munin unmuted in channel')
   await interaction.reply({
     content: 'Munin unmuted in this channel.',
@@ -184,7 +184,7 @@ export async function handleUnmuteInteraction(interaction: ChatInputCommandInter
 export async function handleEphemeralInteraction(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
-  const on = await channelSettings.toggleEphemeral(interaction.channelId)
+  const on = await channelMeta.toggleEphemeral(interaction.channelId)
   log.info(
     { channelId: interaction.channelId, ephemeral: on },
     `Channel ${on ? 'now' : 'no longer'} ephemeral`,

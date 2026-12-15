@@ -1,6 +1,6 @@
-import { ChannelType, TextChannel, type Client, type TextThreadChannel } from 'discord.js'
+import { ChannelType, TextChannel, type Client } from 'discord.js'
 import * as appSettings from './repositories/appSettings'
-import * as channelSettings from './repositories/channelSettings'
+import * as channelMeta from './repositories/channelMeta'
 import * as messages from './repositories/messages'
 import * as reminders from './repositories/reminders'
 import { log } from './logger'
@@ -13,7 +13,7 @@ import { getAllThreads, snowflakeToDayjs } from './discord/utils'
 // Each job finds its own work and catches every item's failure, so one bad item can't stop the rest.
 
 export async function sweepEphemeral(client: Client): Promise<void> {
-  for (const channelId of await channelSettings.listEphemeral()) {
+  for (const channelId of await channelMeta.listEphemeral()) {
     try {
       // a chat still waiting on its encode keeps until the next night, or its notes would miss it
       const unencoded = await messages.listUnencoded(channelId)
@@ -53,33 +53,22 @@ export async function dispatchReminders(client: Client): Promise<void> {
 const sweepRetryAfter = new Map<string, Dayjs>()
 
 export async function sweepMemory(client: Client): Promise<void> {
-  // the cache holds channels and threads, archived ones included, kept current by gateway events
-  const channels = [...client.guilds.cache.values()]
-    .flatMap((guild) => [...guild.channels.cache.values()])
-    .filter((c): c is TextChannel | TextThreadChannel => c.isTextBased() && !c.isDMBased())
+  for (const { channel_id } of await channelMeta.list()) {
+    const channel = client.channels.cache.get(channel_id)
+    const isGuildText = channel?.isTextBased() && !channel.isDMBased()
+    const isBackingOff = sweepRetryAfter.get(channel_id)?.isAfter(dayjs())
+    if (!isGuildText || isBackingOff) continue
 
-  const ready = channels.filter((c) => !sweepRetryAfter.get(c.id)?.isAfter(dayjs())) // failed recently, backing off
-  const due = await messages.listChannelsToEncode(ready.map((c) => c.id))
-  const targets = ready.filter((c) => due.includes(c.id))
-
-  let remaining = targets.length
-  for (let i = 0; i < targets.length; i += 5) {
-    await Promise.all(
-      targets.slice(i, i + 5).map(async (c) => {
-        try {
-          await encodeChannel(c)
-          sweepRetryAfter.delete(c.id)
-          log.info({ channelId: c.id, channelName: c.name, remaining: --remaining }, 'Channel encoded')
-        } catch (err) {
-          remaining--
-          sweepRetryAfter.set(c.id, dayjs().add(1, 'hour'))
-          log.error(
-            { err, channelId: c.id, channelName: c.name },
-            'Encoding failed, retrying in an hour',
-          )
-        }
-      }),
-    )
+    try {
+      await encodeChannel(channel)
+      sweepRetryAfter.delete(channel_id)
+    } catch (err) {
+      sweepRetryAfter.set(channel_id, dayjs().add(1, 'hour'))
+      log.error(
+        { err, channelId: channel_id, channelName: channel.name },
+        'Encoding failed, retrying in an hour',
+      )
+    }
   }
 }
 

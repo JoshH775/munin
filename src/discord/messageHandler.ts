@@ -10,7 +10,7 @@ import { agentLoop } from '../ai/agentLoop'
 import { assembleContext } from '../ai/context'
 import { toChatTranscript } from '../ai/transcript'
 import { chatTools } from '../ai/tools'
-import * as channelSettings from '../repositories/channelSettings'
+import * as channelMeta from '../repositories/channelMeta'
 import * as memory from '../repositories/memory'
 import * as appSettings from '../repositories/appSettings'
 import * as messages from '../repositories/messages'
@@ -32,7 +32,7 @@ export async function messageHandler(
   const parentChannelId = message.channel.isThread() ? message.channel.parentId : null
   try {
     const own = message.author.id === process.env.DISCORD_BOT_ID
-    await channelSettings.create([
+    await channelMeta.create([
       ...(parentChannelId ? [{ id: parentChannelId, threadOf: null }] : []),
       { id: channelId, threadOf: parentChannelId },
     ])
@@ -51,7 +51,7 @@ export async function messageHandler(
 
     log.info({ channelId, parentChannelId, user: message.author.username }, 'Message received')
 
-    const settings = await channelSettings.get(channelId)
+    const settings = await channelMeta.get(channelId)
     if (!settings.enabled) {
       log.info({ channelId }, 'Channel disabled, ignoring message')
       return
@@ -206,7 +206,7 @@ async function floatToTop(channel: Channel | null) {
   if (isArchived) await channel.setParent(null, { lockPermissions: false })
   const isAtTop = channel.position === 0
   if (isAtTop) return
-  const { ephemeral } = await channelSettings.get(channel.id)
+  const { ephemeral } = await channelMeta.get(channel.id)
   if (ephemeral) return
   await channel.setPosition(0)
 }

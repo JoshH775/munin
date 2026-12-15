@@ -2,7 +2,7 @@ import type { Insertable, Selectable } from 'kysely'
 import type { Dayjs } from 'dayjs'
 import { db } from '../db/index'
 import { dayjs } from '../time'
-import * as channelSettings from './channelSettings'
+import * as channelMeta from './channelMeta'
 import type { Messages } from '../db/types'
 
 export async function create(message: Insertable<Messages>): Promise<boolean> {
@@ -64,7 +64,7 @@ export async function listConversation({
 }
 
 export async function listUnencoded(channelId: string): Promise<Selectable<Messages>[]> {
-  const lastEncoded = await channelSettings.getLastEncodedAt(channelId)
+  const lastEncoded = await channelMeta.getLastEncodedAt(channelId)
   return db
     .selectFrom('messages')
     .selectAll()
@@ -73,16 +73,6 @@ export async function listUnencoded(channelId: string): Promise<Selectable<Messa
     .where('sent_at', '>', lastEncoded ?? dayjs(0))
     .orderBy('sent_at', 'asc')
     .execute()
-}
-
-// channels whose unencoded chat has been quiet for 30 minutes
-export async function listChannelsToEncode(channelIds: string[]): Promise<string[]> {
-  const due: string[] = []
-  for (const id of channelIds) {
-    const lastMessage = (await listUnencoded(id)).at(-1)
-    if (lastMessage?.sent_at.isBefore(dayjs().subtract(30, 'minutes'))) due.push(id)
-  }
-  return due
 }
 
 export async function search(opts: {

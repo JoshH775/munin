@@ -37,7 +37,7 @@ export interface AppSettings {
   id: Generated<boolean>;
 }
 
-export interface Channels {
+export interface ChannelMeta {
   channel_id: string;
   created_at: Generated<import('dayjs').Dayjs>;
   ephemeral: Generated<boolean>;
@@ -113,7 +113,7 @@ export interface Usage {
 export interface DB {
   _migrations: _Migrations;
   app_settings: AppSettings;
-  channels: Channels;
+  channel_meta: ChannelMeta;
   global_memory: GlobalMemory;
   messages: Messages;
   reminders: Reminders;

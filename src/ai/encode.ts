@@ -6,10 +6,11 @@ import * as usage from '../repositories/usage'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { client } from '.'
-import type { GuildMember, TextChannel, TextThreadChannel } from 'discord.js'
+import type { GuildMember, GuildTextBasedChannel } from 'discord.js'
+import { snowflakeToDayjs } from '../discord/utils'
 import * as messages from '../repositories/messages'
 import * as memory from '../repositories/memory'
-import * as channelSettings from '../repositories/channelSettings'
+import * as channelMeta from '../repositories/channelMeta'
 import z from 'zod'
 import { XMLParser } from 'fast-xml-parser'
 
@@ -110,19 +111,30 @@ async function encodeSemantic(opts: {
 
 const encoding = new Set<string>()
 
-export async function encodeChannel(channel: TextChannel | TextThreadChannel) {
-  if (encoding.has(channel.id)) return
+export async function encodeChannel(channel: GuildTextBasedChannel) {
+  if (!channel.lastMessageId || encoding.has(channel.id)) return
+  const lastEncoded = await channelMeta.getLastEncodedAt(channel.id)
+  const lastMessageAt = snowflakeToDayjs(channel.lastMessageId)
+  const hasUnencoded = lastMessageAt.isAfter(lastEncoded ?? dayjs(0))
+  const isQuiet = lastMessageAt.isBefore(dayjs().subtract(30, 'minutes'))
+  if (!hasUnencoded || !isQuiet) return
+
   encoding.add(channel.id)
+  const isThread = channel.isThread()
   try {
-    const [conversation, currentSemantic, lastEncoded, owner] = await Promise.all([
+    const [conversation, currentSemantic, owner] = await Promise.all([
       messages.listConversation({ channelId: channel.id }),
-      memory.get(channel.id),
-      channelSettings.getLastEncodedAt(channel.id),
+      memory.get(isThread ? channel.parentId! : channel.id),
       channel.guild.fetchOwner(),
     ])
 
     const newMessages = conversation.filter((m) => !lastEncoded || m.sent_at.isAfter(lastEncoded))
-    if (!newMessages.length) return
+    if (!newMessages.length) {
+      // the last message isn't chat (a pin, another bot, a deleted message), so move past it or the
+      // sweep picks this channel again every minute
+      await channelMeta.setLastEncodedAt(channel.id, lastMessageAt)
+      return
+    }
     const transcript = toTranscript(newMessages, owner)
 
     const semantic = await encodeSemantic({
@@ -133,10 +145,11 @@ export async function encodeChannel(channel: TextChannel | TextThreadChannel) {
     })
 
     // notes before the watermark, so a failed watermark write re-encodes the messages instead of skipping them
-    if (semantic) await memory.save(channel.id, semantic)
+    if (semantic) await memory.save(isThread ? channel.parentId! : channel.id, semantic)
     // null semantic (NO_CHANGE) still moves the watermark, or the same messages re-encode every run;
     // the last message read, not now, so anything sent mid-encode stays for the next run
-    await channelSettings.setLastEncodedAt(channel.id, newMessages.at(-1)!.sent_at)
+    await channelMeta.setLastEncodedAt(channel.id, newMessages.at(-1)!.sent_at)
+    log.info({ channelId: channel.id, channelName: channel.name }, 'Channel encoded')
   } finally {
     encoding.delete(channel.id)
   }

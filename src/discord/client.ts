@@ -1,6 +1,6 @@
 import { Client, Events, GatewayIntentBits, Partials, type GuildTextBasedChannel } from 'discord.js'
 import * as messages from '../repositories/messages'
-import * as channelSettings from '../repositories/channelSettings'
+import * as channelMeta from '../repositories/channelMeta'
 import { fetchAllMessages, getAllThreads } from './utils'
 import { log } from '../logger'
 import { dayjs } from '../time'
@@ -53,13 +53,13 @@ export async function setupClient(): Promise<Client> {
   client.on(Events.ThreadDelete, async (thread) => {
     log.info({ threadId: thread.id }, 'Thread deleted')
     await messages.deleteForChannel(thread.id)
-    await channelSettings.deleteMany([thread.id])
+    await channelMeta.deleteMany([thread.id])
   })
 
   client.on(Events.ChannelDelete, async (channel) => {
     log.info({ channelId: channel.id }, 'Channel deleted')
     await messages.deleteForChannel(channel.id)
-    await channelSettings.deleteMany([channel.id])
+    await channelMeta.deleteMany([channel.id])
   })
 
   client.on(Events.InteractionCreate, async (interaction) => interactionHandler(interaction))
@@ -104,7 +104,7 @@ async function backfill(client: Client): Promise<void> {
       ...(await guild.channels.fetch()).values().filter((c) => !!c && c.isTextBased()),
       ...(await getAllThreads(guild)),
     ]
-    await channelSettings.create(
+    await channelMeta.create(
       channels.map((c) => ({ id: c.id, threadOf: c.isThread() ? c.parentId : null })),
     )
     for (const channel of channels) {
