@@ -6,7 +6,7 @@ import * as usage from '../repositories/usage'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { client } from '.'
-import type { GuildMember, GuildTextBasedChannel } from 'discord.js'
+import type { GuildTextBasedChannel } from 'discord.js'
 import { snowflakeToDayjs } from '../discord/utils'
 import * as messages from '../repositories/messages'
 import * as memory from '../repositories/memory'
@@ -30,13 +30,9 @@ function parseXml(raw: string) {
   return xml.parse(safe)
 }
 
-function toTranscript(messages: Selectable<Messages>[], owner: GuildMember): string {
+function toTranscript(messages: Selectable<Messages>[]): string {
   const speaker = (m: Selectable<Messages>) =>
-    m.user_id === process.env.DISCORD_BOT_ID
-      ? 'Munin'
-      : m.user_id === owner.id
-        ? owner.displayName
-        : m.user_name
+    m.user_id === process.env.DISCORD_BOT_ID ? 'Munin' : m.user_name
   return (
     messages
       // 'tool'/'thinking' are munin's status lines; contentless rows are attachments and embeds
@@ -48,12 +44,11 @@ function toTranscript(messages: Selectable<Messages>[], owner: GuildMember): str
 
 async function encodeSemantic(opts: {
   channelName: string
-  owner: string
   memory: string
   transcript: string
   isRetry?: boolean
 }) {
-  const { channelName, owner, memory, transcript, isRetry = false } = opts
+  const { channelName, memory, transcript, isRetry = false } = opts
   const model = isRetry ? 'zai-org/GLM-5.2' : 'deepseek-ai/DeepSeek-V4.1-Flash'
   const SemanticSchema = z.object({ memory: z.string().min(1), description: z.string().min(1) })
   const start = dayjs()
@@ -65,7 +60,7 @@ async function encodeSemantic(opts: {
       // DeepSeek only reasons when an effort is set
       reasoning_effort: 'high',
       messages: [
-        { role: 'system', content: semanticSystem.replaceAll('{owner}', owner) },
+        { role: 'system', content: semanticSystem },
         {
           role: 'user',
           content: [
@@ -122,10 +117,9 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
   encoding.add(channel.id)
   const isThread = channel.isThread()
   try {
-    const [conversation, currentSemantic, owner] = await Promise.all([
+    const [conversation, currentSemantic] = await Promise.all([
       messages.listConversation({ channelId: channel.id }),
       memory.get(isThread ? channel.parentId! : channel.id),
-      channel.guild.fetchOwner(),
     ])
 
     const newMessages = conversation.filter((m) => !lastEncoded || m.sent_at.isAfter(lastEncoded))
@@ -135,11 +129,10 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
       await channelMeta.setLastEncodedAt(channel.id, lastMessageAt)
       return
     }
-    const transcript = toTranscript(newMessages, owner)
+    const transcript = toTranscript(newMessages)
 
     const semantic = await encodeSemantic({
       channelName: channel.name,
-      owner: owner.displayName,
       memory: currentSemantic?.content ?? '',
       transcript,
     })

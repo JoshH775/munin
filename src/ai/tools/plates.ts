@@ -21,7 +21,7 @@ export const platesTools = () => [
     name: 'plates_exercises',
     label: () => 'Checked Plates exercises',
     description:
-      "Every exercise in Plates (Josh's workout tracker) with its id and muscle group. The id is what plates_exercise_logs takes.",
+      "Every exercise in Plates (the user's workout tracker) with its id and muscle group. The id is what plates_exercise_logs takes.",
     inputSchema: z.object({}),
     run: async () => JSON.stringify(await get('/exercises')),
   }),
@@ -29,7 +29,7 @@ export const platesTools = () => [
     name: 'plates_logs',
     label: () => 'Read Plates workouts',
     description:
-      'Every set Josh logged in Plates between two dates (YYYY-MM-DD, inclusive), oldest first, one line each: date, exercise, weight×reps, set type. Keep the window to a few weeks; the whole history is hundreds of sets.',
+      'Every set the user logged in Plates between two dates (YYYY-MM-DD, inclusive), oldest first, one line each: date, exercise, weight×reps, set type. Keep the window to a few weeks; the whole history is hundreds of sets.',
     inputSchema: z.object({ from: z.iso.date(), to: z.iso.date() }),
     run: async ({ from, to }) => {
       const [exercises, logs] = await Promise.all([
@@ -52,7 +52,7 @@ export const platesTools = () => [
     name: 'plates_exercise_logs',
     label: () => 'Read an exercise history from Plates',
     description:
-      'Every set Josh has logged for one exercise, oldest first, one line each: date, weight×reps, set type. Get the id from plates_exercises.',
+      'Every set the user has logged for one exercise, oldest first, one line each: date, weight×reps, set type. Get the id from plates_exercises.',
     inputSchema: z.object({ exerciseId: z.uuid() }),
     run: async ({ exerciseId }) => {
       const logs = await get<Log[]>(`/exercises/${exerciseId}/logs`)
@@ -67,14 +67,14 @@ export const platesTools = () => [
   makeTool({
     name: 'plates_notes',
     label: () => 'Read Plates notes',
-    description: "Josh's per-day training notes from Plates, newest first.",
+    description: "The user's per-day training notes from Plates, newest first.",
     inputSchema: z.object({}),
     run: async () => JSON.stringify(await get('/notes')),
   }),
   makeTool({
     name: 'plates_weigh_ins',
     label: () => 'Checked Plates weigh-ins',
-    description: "Josh's bodyweight weigh-ins from Plates, newest first.",
+    description: "The user's bodyweight weigh-ins from Plates, newest first.",
     inputSchema: z.object({}),
     run: async () => JSON.stringify(await get('/weigh-ins')),
   }),

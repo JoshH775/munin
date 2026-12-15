@@ -90,7 +90,7 @@ async function backfill(client: Client): Promise<void> {
       const inserted = await messages.create({
         channel_id: channel.id,
         content: message.content,
-        user_name: message.author.username,
+        user_name: message.member?.displayName ?? message.author.displayName,
         user_id: message.author.id,
         id: message.id,
         sent_at: dayjs(message.createdAt),

@@ -40,7 +40,7 @@ export async function messageHandler(
       channel_id: channelId,
       content: message.content,
       user_id: message.author.id,
-      user_name: message.author.username,
+      user_name: message.member?.displayName ?? message.author.displayName,
       id: message.id,
       sent_at: dayjs(message.createdAt),
       kind: own && message.content.startsWith('-# ') ? 'tool' : 'chat',
@@ -139,7 +139,7 @@ export async function messageHandler(
             channel_id: channel.id,
             content: sent.content,
             user_id: sent.author.id,
-            user_name: sent.author.username,
+            user_name: sent.member?.displayName ?? sent.author.displayName,
             sent_at: dayjs(sent.createdAt),
             round_id: roundId,
           }).catch((err) => log.error({ err }, 'Reply insert failed'))
