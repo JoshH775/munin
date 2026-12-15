@@ -64,13 +64,13 @@ export async function listConversation({
 }
 
 export async function listUnencoded(channelId: string): Promise<Selectable<Messages>[]> {
-  const lastEncoded = await channelMeta.getLastEncodedAt(channelId)
+  const encodedUpTo = await channelMeta.getEncodedUpTo(channelId)
   return db
     .selectFrom('messages')
     .selectAll()
     .where('channel_id', '=', channelId)
     .where('kind', '=', 'chat')
-    .where('sent_at', '>', lastEncoded ?? dayjs(0))
+    .where('sent_at', '>', encodedUpTo ?? dayjs(0))
     .orderBy('sent_at', 'asc')
     .execute()
 }

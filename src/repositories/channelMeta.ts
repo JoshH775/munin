@@ -22,9 +22,9 @@ export async function list(): Promise<Selectable<ChannelMeta>[]> {
   return db.selectFrom('channel_meta').selectAll().execute()
 }
 
-export async function getLastEncodedAt(channelId: string): Promise<Dayjs | null> {
-  const row = await db.selectFrom('channel_meta').select('last_encoded_at').where('channel_id', '=', channelId).executeTakeFirst()
-  return row?.last_encoded_at ?? null
+export async function getEncodedUpTo(channelId: string): Promise<Dayjs | null> {
+  const row = await db.selectFrom('channel_meta').select('encoded_up_to').where('channel_id', '=', channelId).executeTakeFirst()
+  return row?.encoded_up_to ?? null
 }
 
 export async function create(channels: { id: string; threadOf: string | null }[]): Promise<void> {
@@ -38,11 +38,11 @@ export async function create(channels: { id: string; threadOf: string | null }[]
     .execute()
 }
 
-export async function setLastEncodedAt(channelId: string, lastEncodedAt: Dayjs): Promise<void> {
+export async function setEncodedUpTo(channelId: string, encodedUpTo: Dayjs): Promise<void> {
   await db
     .insertInto('channel_meta')
-    .values({ channel_id: channelId, last_encoded_at: lastEncodedAt })
-    .onConflict((oc) => oc.column('channel_id').doUpdateSet({ last_encoded_at: lastEncodedAt }))
+    .values({ channel_id: channelId, encoded_up_to: encodedUpTo })
+    .onConflict((oc) => oc.column('channel_id').doUpdateSet({ encoded_up_to: encodedUpTo }))
     .execute()
 }
 

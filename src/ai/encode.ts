@@ -108,9 +108,9 @@ const encoding = new Set<string>()
 
 export async function encodeChannel(channel: GuildTextBasedChannel) {
   if (!channel.lastMessageId || encoding.has(channel.id)) return
-  const lastEncoded = await channelMeta.getLastEncodedAt(channel.id)
+  const encodedUpTo = await channelMeta.getEncodedUpTo(channel.id)
   const lastMessageAt = snowflakeToDayjs(channel.lastMessageId)
-  const hasUnencoded = lastMessageAt.isAfter(lastEncoded ?? dayjs(0))
+  const hasUnencoded = lastMessageAt.isAfter(encodedUpTo ?? dayjs(0))
   const isQuiet = lastMessageAt.isBefore(dayjs().subtract(30, 'minutes'))
   if (!hasUnencoded || !isQuiet) return
 
@@ -122,11 +122,11 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
       memory.get(isThread ? channel.parentId! : channel.id),
     ])
 
-    const newMessages = conversation.filter((m) => !lastEncoded || m.sent_at.isAfter(lastEncoded))
+    const newMessages = conversation.filter((m) => !encodedUpTo || m.sent_at.isAfter(encodedUpTo))
     if (!newMessages.length) {
       // the last message isn't chat (a pin, another bot, a deleted message), so move past it or the
       // sweep picks this channel again every minute
-      await channelMeta.setLastEncodedAt(channel.id, lastMessageAt)
+      await channelMeta.setEncodedUpTo(channel.id, lastMessageAt)
       return
     }
     const transcript = toTranscript(newMessages)
@@ -141,7 +141,7 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
     if (semantic) await memory.save(isThread ? channel.parentId! : channel.id, semantic)
     // null semantic (NO_CHANGE) still moves the watermark, or the same messages re-encode every run;
     // the last message read, not now, so anything sent mid-encode stays for the next run
-    await channelMeta.setLastEncodedAt(channel.id, newMessages.at(-1)!.sent_at)
+    await channelMeta.setEncodedUpTo(channel.id, newMessages.at(-1)!.sent_at)
     log.info({ channelId: channel.id, channelName: channel.name }, 'Channel encoded')
   } finally {
     encoding.delete(channel.id)

@@ -40,8 +40,8 @@ export interface AppSettings {
 export interface ChannelMeta {
   channel_id: string;
   created_at: Generated<import('dayjs').Dayjs>;
+  encoded_up_to: import('dayjs').Dayjs | null;
   ephemeral: Generated<boolean>;
-  last_encoded_at: import('dayjs').Dayjs | null;
   muted: Generated<boolean>;
   thread_of: string | null;
   updated_at: Generated<import('dayjs').Dayjs>;
