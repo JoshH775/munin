@@ -13,8 +13,10 @@ import * as memory from '../repositories/memory'
 import * as channelMeta from '../repositories/channelMeta'
 import z from 'zod'
 import { XMLParser } from 'fast-xml-parser'
+import type { Dayjs } from 'dayjs'
+import type { ModelChoice } from './agentLoop'
 
-const semanticSystem = readFileSync(
+export const encodePrompt = readFileSync(
   fileURLToPath(new URL('./encode.md', import.meta.url)),
   'utf8',
 ).trim()
@@ -30,7 +32,7 @@ function parseXml(raw: string) {
   return xml.parse(safe)
 }
 
-function toTranscript(messages: Selectable<Messages>[]): string {
+export function toTranscript(messages: Selectable<Messages>[]): string {
   const speaker = (m: Selectable<Messages>) =>
     m.user_id === process.env.DISCORD_BOT_ID ? 'Munin' : m.user_name
   return (
@@ -42,30 +44,33 @@ function toTranscript(messages: Selectable<Messages>[]): string {
   )
 }
 
-async function encodeSemantic(opts: {
+export async function encodeSemantic(opts: {
+  prompt: string
   channelName: string
   memory: string
   transcript: string
-  isRetry?: boolean
+  now: Dayjs
+  primary: Required<ModelChoice>
+  fallback?: Required<ModelChoice>
 }) {
-  const { channelName, memory, transcript, isRetry = false } = opts
-  const model = isRetry ? 'zai-org/GLM-5.2' : 'deepseek-ai/DeepSeek-V4.1-Flash'
+  const { prompt, channelName, memory, transcript, now, primary, fallback } = opts
+  const { model, effort } = primary
   const SemanticSchema = z.object({ memory: z.string().min(1), description: z.string().min(1) })
   const start = dayjs()
 
   try {
     const res = await client.chat.completions.create({
       model,
-      max_tokens: 32000,
+      max_tokens: 64000,
       // DeepSeek only reasons when an effort is set
-      reasoning_effort: 'high',
+      reasoning_effort: effort,
       messages: [
-        { role: 'system', content: semanticSystem },
+        { role: 'system', content: prompt },
         {
           role: 'user',
           content: [
             `Channel: ${channelName}`,
-            `Now: ${dayjs().tz().format('dddd D MMMM YYYY HH:mm')}, London time.`,
+            `Now: ${now.tz().format('dddd D MMMM YYYY HH:mm')}, London time.`,
             `<memory>\n${memory.trim()}\n</memory>`,
             `<messages>\n${transcript}\n</messages>`,
           ].join('\n\n'),
@@ -75,7 +80,7 @@ async function encodeSemantic(opts: {
     await usage.create({
       in_reply_to: null,
       model,
-      effort: 'high',
+      effort,
       input_tokens: res.usage?.prompt_tokens ?? 0,
       output_tokens: res.usage?.completion_tokens ?? 0,
       cache_read_input_tokens: res.usage?.prompt_tokens_details?.cached_tokens ?? 0,
@@ -96,10 +101,8 @@ async function encodeSemantic(opts: {
 
     return { content: parsed.data.memory, description: parsed.data.description }
   } catch (err) {
-    log.warn({ err, ms: dayjs().diff(start) }, 'Semantic encoding failed')
-    if (!isRetry) {
-      return encodeSemantic({ ...opts, isRetry: true })
-    }
+    log.warn({ err, model, ms: dayjs().diff(start) }, 'Semantic encoding failed')
+    if (fallback) return encodeSemantic({ ...opts, primary: fallback, fallback: undefined })
     throw err
   }
 }
@@ -132,9 +135,13 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
     const transcript = toTranscript(newMessages)
 
     const semantic = await encodeSemantic({
+      prompt: encodePrompt,
       channelName: channel.name,
       memory: currentSemantic?.content ?? '',
       transcript,
+      now: dayjs(),
+      primary: { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'high' },
+      fallback: { model: 'zai-org/GLM-5.3', effort: 'high' },
     })
 
     // notes before the watermark, so a failed watermark write re-encodes the messages instead of skipping them
