@@ -3,12 +3,7 @@ import { dayjs } from '../time'
 import * as channelMeta from './channelMeta'
 
 export async function resolve(channelId: string): Promise<string> {
-  const memoryChannelId = (await channelMeta.getThreadOf(channelId)) ?? channelId
-  const channelMemory = await db
-    .selectFrom('semantic_memory')
-    .select(['content', 'updated_at'])
-    .where('channel_id', '=', memoryChannelId)
-    .executeTakeFirst()
+  const channelMemory = await get(channelId)
   const global = await db
     .selectFrom('global_memory')
     .select(['content', 'updated_at'])
@@ -25,12 +20,12 @@ export async function resolve(channelId: string): Promise<string> {
 }
 
 export async function get(channelId: string) {
-  const row = await db
+  const memoryChannelId = (await channelMeta.getThreadOf(channelId)) ?? channelId
+  return db
     .selectFrom('semantic_memory')
-    .select(['content', 'description'])
-    .where('channel_id', '=', channelId)
+    .select(['content', 'updated_at'])
+    .where('channel_id', '=', memoryChannelId)
     .executeTakeFirst()
-  return row ? { content: row.content, description: row.description } : null
 }
 
 export async function save(channelId: string, semantic: { content: string; description: string }) {

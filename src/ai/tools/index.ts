@@ -16,6 +16,7 @@ import {
 } from './discord'
 import { searchMessagesTool, toolLogTool } from './history'
 import { platesTools } from './plates'
+import { readMemoryTool } from './memory'
 
 export { startWorkTool } from './work'
 
@@ -35,6 +36,7 @@ export function chatTools(p: {
     renameCategoryTool(p.guild),
     editChannelTool(p.guild),
     searchMessagesTool(),
+    readMemoryTool(p.guild),
     pinMessageTool(p.guild),
     postMessageTool(p.guild),
     editMessageTool(p.guild),
