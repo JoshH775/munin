@@ -3,7 +3,6 @@ import { dayjs } from '../time'
 import * as channelMeta from './channelMeta'
 
 export async function resolve(channelId: string): Promise<string> {
-  // a thread's chat is encoded into its parent channel's memory
   const memoryChannelId = (await channelMeta.getThreadOf(channelId)) ?? channelId
   const channelMemory = await db
     .selectFrom('semantic_memory')
