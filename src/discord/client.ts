@@ -100,13 +100,17 @@ async function backfill(client: Client): Promise<void> {
   }
 
   for (const guild of client.guilds.cache.values()) {
+    const guildChannels = [...(await guild.channels.fetch()).values()]
     const channels = [
-      ...(await guild.channels.fetch()).values().filter((c) => !!c && c.isTextBased()),
+      ...guildChannels.filter((c) => !!c && c.isTextBased()),
       ...(await getAllThreads(guild)),
     ]
-    await channelMeta.create(
-      channels.map((c) => ({ id: c.id, threadOf: c.isThread() ? c.parentId : null })),
-    )
+    // a forum holds no messages but its threads' thread_of points at its row
+    const forums = guildChannels.filter((c) => !!c && c.isThreadOnly())
+    await channelMeta.create([
+      ...forums.map((c) => ({ id: c.id, threadOf: null })),
+      ...channels.map((c) => ({ id: c.id, threadOf: c.isThread() ? c.parentId : null })),
+    ])
     for (const channel of channels) {
       backfillJobs.push(backfillChannel(channel))
     }
