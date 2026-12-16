@@ -15,7 +15,7 @@ import { getAllThreads, snowflakeToDayjs } from './discord/utils'
 export async function sweepEphemeral(client: Client): Promise<void> {
   for (const channelId of await channelMeta.listEphemeral()) {
     try {
-      // a chat still waiting on its encode keeps until the next night, or its notes would miss it
+      // a chat still waiting on its encode keeps until the next night, or its memory would miss it
       const unencoded = await messages.listUnencoded(channelId)
       if (unencoded.length) continue
 

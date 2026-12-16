@@ -22,6 +22,15 @@ export async function list(): Promise<Selectable<ChannelMeta>[]> {
   return db.selectFrom('channel_meta').selectAll().execute()
 }
 
+export async function getThreadOf(channelId: string): Promise<string | null> {
+  const row = await db
+    .selectFrom('channel_meta')
+    .select('thread_of')
+    .where('channel_id', '=', channelId)
+    .executeTakeFirst()
+  return row?.thread_of ?? null
+}
+
 export async function getEncodedUpTo(channelId: string): Promise<Dayjs | null> {
   const row = await db.selectFrom('channel_meta').select('encoded_up_to').where('channel_id', '=', channelId).executeTakeFirst()
   return row?.encoded_up_to ?? null

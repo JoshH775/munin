@@ -32,7 +32,7 @@ export function assembleContext(p: {
       ? `You are in ${p.channel.name} (id ${p.channel.id}), a thread of #${p.parent.name} (id ${p.parent.id}).`
       : `You are in #${p.channel.name} (id ${p.channel.id}).`,
     p.ephemeral &&
-      "This channel is ephemeral: its messages are deleted at 4am each night, but your notes on what's said here are kept like any other channel's.",
+      "This channel is ephemeral: its messages are deleted at 4am each night, but what's said here still goes into your memory like any other channel's.",
     p.memory.trim() && `<memory>\n${p.memory}\n</memory>`,
   ]
     .filter(Boolean)

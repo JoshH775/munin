@@ -51,27 +51,30 @@ export async function messageHandler(
 
     log.info({ channelId, parentChannelId, user: message.author.username }, 'Message received')
 
-    const settings = await channelMeta.get(channelId)
-    if (!settings.enabled) {
-      log.info({ channelId }, 'Channel disabled, ignoring message')
-      return
-    }
-
     // a typed @munin, not a reply that pings munin, so answering a reminder stays in the channel
     const isMention = message.mentions.has(process.env.DISCORD_BOT_ID!, {
       ignoreEveryone: true,
       ignoreRepliedUser: true,
     })
+    const settings = await channelMeta.get(channelId)
+    if (!settings.enabled && !isMention) {
+      log.info({ channelId }, 'Channel muted and Munin not mentioned, ignoring message')
+      return
+    }
     const opensThread = isMention && !message.channel.isThread()
     const channel = opensThread
       ? await message.startThread({ name: await nameThread(message.content) })
       : message.channel
-    if (opensThread) log.info({ channelId, threadId: channel.id }, 'Opened thread')
+    if (opensThread) {
+      // before memory.resolve, which finds the channel's memory through the thread's row
+      await channelMeta.create([{ id: channel.id, threadOf: channelId }])
+      log.info({ channelId, threadId: channel.id }, 'Opened thread')
+    }
 
     const [history, calls, memoryBlock, app] = await Promise.all([
       messages.listConversation({ channelId: channel.id }),
       toolLog.listReplayable(channel.id),
-      memory.resolve(channel.id, channel.isThread() ? channel.parentId : null),
+      memory.resolve(channel.id),
       appSettings.get(),
     ])
 
@@ -107,7 +110,7 @@ export async function messageHandler(
       ...assembleContext({
         channel,
         parent: channel.isThread() ? channel.parent : null,
-        ephemeral: settings.ephemeral && !opensThread, // the new thread has no settings row
+        ephemeral: settings.ephemeral && !opensThread, // settings are the channel's, and a new thread starts non-ephemeral
         memory: memoryBlock,
         transcript,
         now: dayjs(message.createdAt),

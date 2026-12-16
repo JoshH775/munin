@@ -1,22 +1,25 @@
 import { db } from '../db'
 import { dayjs } from '../time'
+import * as channelMeta from './channelMeta'
 
-export async function resolve(
-  channelId: string,
-  parentChannelId: string | null,
-): Promise<string> {
-  const ids = [channelId, parentChannelId].filter((id): id is string => id !== null)
-  const memories = await db.selectFrom('semantic_memory').selectAll().where('channel_id', 'in', ids).execute()
-  const global = await db.selectFrom('global_memory').selectAll().executeTakeFirst()
-
-  const parent = parentChannelId ? memories.find((m) => m.channel_id === parentChannelId) : undefined
-  const own = memories.find((m) => m.channel_id === channelId)
+export async function resolve(channelId: string): Promise<string> {
+  // a thread's chat is encoded into its parent channel's memory
+  const memoryChannelId = (await channelMeta.getThreadOf(channelId)) ?? channelId
+  const channelMemory = await db
+    .selectFrom('semantic_memory')
+    .select(['content', 'updated_at'])
+    .where('channel_id', '=', memoryChannelId)
+    .executeTakeFirst()
+  const global = await db
+    .selectFrom('global_memory')
+    .select(['content', 'updated_at'])
+    .executeTakeFirst()
 
   return [
-    global?.content.trim() && `# Global memory\n${global.content.trim()}`,
-    parent?.content.trim() && `# Channel memory\n${parent.content.trim()}`,
-    own?.content.trim() &&
-      `# ${parentChannelId ? 'Thread' : 'Channel'} memory\n${own.content.trim()}`,
+    global?.content.trim() &&
+      `# Global memory\nTrue across every channel. Last updated ${global.updated_at.tz().format('D MMMM YYYY')}.\n\n${global.content.trim()}`,
+    channelMemory?.content.trim() &&
+      `# Channel memory\nKept for this channel and shared by its threads; where it differs from the global memory, this wins. Last updated ${channelMemory.updated_at.tz().format('D MMMM YYYY')}.\n\n${channelMemory.content.trim()}`,
   ]
     .filter(Boolean)
     .join('\n\n')

@@ -60,7 +60,7 @@ const memoryCommand = new SlashCommandBuilder()
   .setName('memory')
   .setDescription("View this channel's memory")
 
-const mute = new SlashCommandBuilder().setName('mute').setDescription('Mute munin in this channel')
+const mute = new SlashCommandBuilder().setName('mute').setDescription('Mute munin in this channel, except when @mentioned')
 
 const unmute = new SlashCommandBuilder()
   .setName('unmute')
@@ -69,7 +69,7 @@ const unmute = new SlashCommandBuilder()
 const ephemeral = new SlashCommandBuilder()
   .setName('ephemeral')
   .setDescription(
-    'Toggle this channel as ephemeral (messages clear at 4am each night, munin still keeps notes)',
+    'Toggle this channel as ephemeral (messages clear at 4am each night, munin still remembers them)',
   )
 
 const clear = new SlashCommandBuilder()
@@ -152,8 +152,7 @@ export async function handleConfigInteraction(
 export async function handleMemoryInteraction(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
-  const parentChannelId = interaction.channel?.isThread() ? interaction.channel.parentId : null
-  const text = (await memory.resolve(interaction.channelId, parentChannelId)).trim()
+  const text = (await memory.resolve(interaction.channelId)).trim()
   const embed = new EmbedBuilder()
     .setTitle('Memory')
     .setDescription(
@@ -167,7 +166,7 @@ export async function handleMuteInteraction(interaction: ChatInputCommandInterac
   await channelMeta.setMuted(interaction.channelId, true)
   log.info({ channelId: interaction.channelId }, 'Munin muted in channel')
   await interaction.reply({
-    content: 'Munin muted in this channel.',
+    content: 'Munin muted in this channel. @mention it to get a reply anyway.',
     flags: MessageFlags.Ephemeral,
   })
 }
@@ -191,7 +190,7 @@ export async function handleEphemeralInteraction(
   )
   await interaction.reply({
     content: on
-      ? "This channel is now ephemeral. Messages clear at 4am each night, and munin still keeps notes on what's said here."
+      ? "This channel is now ephemeral. Messages clear at 4am each night, and munin still remembers what's said here."
       : 'This channel is no longer ephemeral.',
     flags: MessageFlags.Ephemeral,
   })

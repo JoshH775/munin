@@ -50,6 +50,19 @@ export async function setupClient(): Promise<Client> {
     messages.deleteMany([...deleted.keys()])
   })
 
+  client.on(Events.ChannelCreate, async (channel) => {
+    // a forum holds no messages but its threads' thread_of points at its row
+    if (!channel.isTextBased() && !channel.isThreadOnly()) return
+    await channelMeta.create([{ id: channel.id, threadOf: null }])
+  })
+
+  client.on(Events.ThreadCreate, async (thread) => {
+    await channelMeta.create([
+      ...(thread.parentId ? [{ id: thread.parentId, threadOf: null }] : []),
+      { id: thread.id, threadOf: thread.parentId },
+    ])
+  })
+
   client.on(Events.ThreadDelete, async (thread) => {
     log.info({ threadId: thread.id }, 'Thread deleted')
     await messages.deleteForChannel(thread.id)

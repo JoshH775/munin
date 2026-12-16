@@ -144,7 +144,7 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
       fallback: { model: 'zai-org/GLM-5.3', effort: 'high' },
     })
 
-    // notes before the watermark, so a failed watermark write re-encodes the messages instead of skipping them
+    // memory before the watermark, so a failed watermark write re-encodes the messages instead of skipping them
     if (semantic) await memory.save(isThread ? channel.parentId! : channel.id, semantic)
     // null semantic (NO_CHANGE) still moves the watermark, or the same messages re-encode every run;
     // the last message read, not now, so anything sent mid-encode stays for the next run
