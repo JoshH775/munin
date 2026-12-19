@@ -128,7 +128,7 @@ async function generateReply() {
   )
 
   // stub all  tools except web_search and web_extract, which run live unless --no-live,
-  // capped at 10 calls per reply so a looping model can't run up Tavily
+  // capped at 20 calls per reply so a looping model can't run up Tavily
   let searches = 0
   const tools = chatTools({
     guild: {} as Guild,
@@ -139,7 +139,7 @@ async function generateReply() {
     live && ['web_search', 'web_extract'].includes(t.definition.function.name)
       ? {
           ...t,
-          run: async (args: unknown) => (++searches > 10 ? 'Search limit reached' : t.run(args)),
+          run: async (args: unknown) => (++searches > 20 ? 'Search limit reached' : t.run(args)),
         }
       : {
           ...t,

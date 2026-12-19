@@ -3,7 +3,7 @@ import { normalizeUrl } from '../../urls'
 import { makeTool } from '../makeTool'
 import { log } from '../../logger'
 
-const keys = [process.env.TAVILY_API_KEY, process.env.OTHER_TAVILY_API_KEY].filter(Boolean) as string[]
+const keys = [process.env.OTHER_TAVILY_API_KEY, process.env.TAVILY_API_KEY].filter(Boolean) as string[]
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -26,18 +26,24 @@ export function tavilySearchTool(trustedUrls: Set<string>) {
     name: 'web_search',
     label: (n) => (n === 1 ? 'Searched the web' : `Ran ${n} web searches`),
     description:
-      'Search the web for current or factual information. Returns the top few results as title, ' +
-      'URL, and a short snippet, which is usually enough to answer from directly. Reach for it when ' +
-      'a question turns on something you do not know or that may have changed. Budget: at most 5 ' +
-      'searches per turn, and usually 1-2 is enough. Combine related questions into a single broad ' +
-      'query rather than splitting them.',
+      'Search the web for current or factual information. Returns the top results as title, URL, ' +
+      'and the passages of each page most relevant to the query. Reach for it when a question ' +
+      'turns on something you do not know or that may have changed. The passages are a starting ' +
+      'point: when the answer matters, open the page with web_extract and read it before relying ' +
+      'on it. If the results are thin or off-target, search again with different wording. ' +
+      'Budget: at most 10 searches per turn.',
     inputSchema: z.object({
       query: z.string().describe('The search query.'),
     }),
     run: async ({ query }) => {
       if (keys.length === 0) return 'Web search is unavailable: no Tavily API keys set.'
       try {
-        const res = await tavilyFetch('search', { query, search_depth: 'basic', max_results: 6 })
+        const res = await tavilyFetch('search', {
+          query,
+          search_depth: 'advanced',
+          max_results: 6,
+          country: 'united kingdom',
+        })
         const { results } = (await res.json()) as { results: { title: string; url: string; score: number; content: string }[] }
         if (results.length === 0) return `No results for "${query}".`
 
@@ -99,9 +105,9 @@ export function tavilyExtractTool(trustedUrls: Set<string>) {
 
         const rows = results.map((r) => {
           let content = r.raw_content
-          if (content.length > 10000) {
+          if (content.length > 30000) {
             log.warn({ url: r.url, chars: content.length }, 'Extract content truncated')
-            content = `${content.slice(0, 10000)}\n\n[content truncated]`
+            content = `${content.slice(0, 30000)}\n\n[content truncated]`
           }
           return `${r.title} - ${r.url}\n\n${content}`
         })
