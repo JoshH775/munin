@@ -13,7 +13,7 @@ export function readMemoryTool(guild: Guild) {
       "Read another channel's memory. Your <memory> block already holds this channel's memory and the " +
       'global memory, so reach for this when something kept in another channel bears on what the user ' +
       "is asking, or when they refer to something you may have kept elsewhere, and read it before telling them you don't have something. " +
-      "Pass the id of a channel or thread from channel_tree; a thread shares its channel's memory.",
+      "Pass a channel's id from your <memory_index>, or a thread's from channel_tree; a thread shares its channel's memory.",
     inputSchema: z.object({
       channelId: z.string().describe('The id of the channel or thread whose memory to read.'),
     }),
