@@ -15,6 +15,7 @@ export type AgentLoopParams = {
   primary: ModelChoice
   fallback?: ModelChoice
   tools?: Tool<any>[]
+  maxTokens?: number
   onRoundStart?: () => void
   onToolUse?: (
     tool: OpenAI.ChatCompletionMessageFunctionToolCall,
@@ -33,11 +34,14 @@ export async function agentLoop(params: AgentLoopParams): Promise<{
   }
   rounds: number
   truncated?: boolean
+  hitRoundLimit?: boolean
+  text?: string
   fellBack: boolean
 }> {
   const {
     messages,
     tools = [],
+    maxTokens = 65536,
     onToolUse,
     onText,
     onRoundStart,
@@ -99,7 +103,7 @@ export async function agentLoop(params: AgentLoopParams): Promise<{
 
     const response = await complete({
       messages: conversation,
-      max_tokens: 65536,
+      max_tokens: maxTokens,
       tools: toolDefinitions,
       ...(temperature != null && { temperature }),
       tool_choice: 'auto',
@@ -160,10 +164,11 @@ export async function agentLoop(params: AgentLoopParams): Promise<{
 
     if (wasTruncated) log.warn('Hit max_tokens, output truncated')
     if (isFinalRound) {
-      return { usage: totalUsage, rounds, truncated: wasTruncated, fellBack }
+      return { usage: totalUsage, rounds, truncated: wasTruncated, fellBack, text: reply.content ?? undefined }
     }
     conversation.push(...toolResults)
   }
 
-  return { usage: totalUsage, rounds, fellBack }
+  log.warn({ rounds }, 'Hit round limit, stopping without a final reply')
+  return { usage: totalUsage, rounds, hitRoundLimit: true, fellBack }
 }

@@ -106,6 +106,7 @@ export async function messageHandler(
     const {
       usage: tokens,
       truncated,
+      hitRoundLimit,
       rounds,
       fellBack,
     } = await agentLoop({
@@ -179,9 +180,8 @@ export async function messageHandler(
       cache_read_input_tokens: tokens.cache_read_input_tokens,
     })
 
-    if (truncated) {
-      await channel.send('**Turn limit reached, output truncated.**')
-    }
+    if (truncated) await channel.send('**Output limit reached, reply cut off.**')
+    if (hitRoundLimit) await channel.send('**Turn limit reached, stopped before a final reply.**')
 
     log.info(
       {
@@ -196,6 +196,7 @@ export async function messageHandler(
           cacheRead: tokens.cache_read_input_tokens,
         },
         ...(truncated ? { truncated: true } : {}),
+        ...(hitRoundLimit ? { hitRoundLimit: true } : {}),
         ...(fellBack ? { fellBack: true } : {}),
       },
       'Replied',
