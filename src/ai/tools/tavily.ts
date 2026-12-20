@@ -28,10 +28,14 @@ export function tavilySearchTool(trustedUrls: Set<string>) {
     description:
       'Search the web for current or factual information. Returns the top results as title, URL, ' +
       'and the passages of each page most relevant to the query. Reach for it when a question ' +
-      'turns on something you do not know or that may have changed. The passages are a starting ' +
-      'point: when the answer matters, open the page with web_extract and read it before relying ' +
-      'on it. If the results are thin or off-target, search again with different wording. ' +
-      'Budget: at most 10 searches per turn.',
+      'turns on something you do not know or that may have changed.\n\n' +
+      'How to search:\n' +
+      "- Go to the source. For anything about a specific business, product, organisation or event (a menu item, a price, a fee, a rate, a date, a plan's limits), find that organisation's own page first: its website, menu, nutrition or price list, docs, or gov.uk and nhs.uk for public rules. Search for the organisation and the page (the brand plus nutrition, menu, prices or fees), not just the item, because item searches fill up with databases, listicles and other businesses' versions.\n" +
+      '- Use the real name. People write brands casually or by nickname ("spoons" for Wetherspoon), so search the name the business itself uses, symbols included.\n' +
+      '- Keep queries short, a few key words. Start broad, then narrow. Never rerun a query: change the wording, the name, or what you are looking for.\n' +
+      '- The passages are a starting point. When the answer matters, open the page with web_extract and read it before relying on it.\n' +
+      "- A figure for a similar product from somewhere else is not the answer. Only conclude something isn't published after you've looked for the organisation's own page under its real name.\n\n" +
+      'Budget: at most 10 searches per turn. A simple fact usually takes 2 to 5.',
     inputSchema: z.object({
       query: z.string().describe('The search query.'),
     }),
