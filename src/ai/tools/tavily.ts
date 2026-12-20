@@ -168,6 +168,9 @@ export function researchTool(trustedUrls: Set<string>) {
     run: async ({ question }) => {
       const primary = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'high' } as const
       const fallback = { model: 'tencent/Hy4-flash', effort: 'max' } as const
+      const start = dayjs()
+      let webCalls = 0
+      log.info({ question: question.slice(0, 140) }, 'Research started')
       const {
         text,
         usage: tokens,
@@ -178,10 +181,17 @@ export function researchTool(trustedUrls: Set<string>) {
         tools: [tavilySearchTool(trustedUrls), tavilyExtractTool(trustedUrls)],
         primary,
         fallback,
+        onToolUse: () => {
+          webCalls++
+        },
         systemSuffix: `The current date is ${dayjs().tz().format('YYYY-MM-DD')} and the user is in the United Kingdom. Answer in British English. The time is ${dayjs().tz().format('HH:mm')}`,
       })
 
       const answeredBy = fellBack ? fallback : primary
+      log.info(
+        { webCalls, ms: dayjs().diff(start), model: answeredBy.model, answered: Boolean(text) },
+        'Research finished',
+      )
       await usage
         .create({
           in_reply_to: null,
