@@ -28,6 +28,16 @@ export async function get(channelId: string) {
     .executeTakeFirst()
 }
 
+export async function listDescriptions() {
+  return db
+    .selectFrom('semantic_memory')
+    .select(['channel_id', 'description'])
+    .where('description', 'is not', null)
+    .$narrowType<{ description: string }>()
+    .orderBy('channel_id')
+    .execute()
+}
+
 export async function save(channelId: string, semantic: { content: string; description: string }) {
   await db
     .insertInto('semantic_memory')
