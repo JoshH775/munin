@@ -1,6 +1,6 @@
 import type { Guild } from 'discord.js'
 import type { Tool } from '../makeTool'
-import { tavilySearchTool, tavilyExtractTool } from './tavily'
+import { tavilySearchTool, tavilyExtractTool, researchTool } from './tavily'
 import { createReminderTool, deleteReminderTool, listRemindersTool } from './reminders'
 import {
   channelTreeTool,
@@ -29,6 +29,7 @@ export function chatTools(p: {
   return [
     tavilySearchTool(p.trustedUrls),
     tavilyExtractTool(p.trustedUrls),
+    researchTool(p.trustedUrls),
     createReminderTool(p.guild, p.senderId),
     deleteReminderTool(),
     listRemindersTool(),

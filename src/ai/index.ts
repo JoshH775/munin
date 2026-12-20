@@ -91,4 +91,3 @@ export async function listModelIds(): Promise<string[]> {
     .filter((m: any) => m.metadata?.tags?.includes('chat'))
     .map((m) => m.id)
 }
-

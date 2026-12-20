@@ -2,6 +2,16 @@ import { z } from 'zod'
 import { normalizeUrl } from '../../urls'
 import { makeTool } from '../makeTool'
 import { log } from '../../logger'
+import { agentLoop } from '../agentLoop'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dayjs } from '../../time'
+import * as usage from '../../repositories/usage'
+
+const researchPrompt = readFileSync(
+  fileURLToPath(new URL('../research.md', import.meta.url)),
+  'utf8',
+).trim()
 
 const keys = [process.env.OTHER_TAVILY_API_KEY, process.env.TAVILY_API_KEY].filter(Boolean) as string[]
 
@@ -128,5 +138,63 @@ export function tavilyExtractTool(trustedUrls: Set<string>) {
       }
     },
     readsUntrusted: true,
+  })
+}
+
+export function researchTool(trustedUrls: Set<string>) {
+  return makeTool({
+    name: 'research',
+    label: (n) => (n === 1 ? 'Researched the web' : `Researched ${n} questions`),
+    description:
+      'Hand a question to a researcher that searches the web, reads the pages it needs, and ' +
+      'returns a sourced answer: each figure as the source gives it, with the URL it came from, ' +
+      'plus anything it could not find. Use it whenever the user asks you to research something ' +
+      'or look into it. Use it unasked when your answer would rest on current specifics you ' +
+      "haven't checked, like prices, specs, reviews or availability when comparing options, and " +
+      "when a quick search didn't settle the question. For a quick fact that one search will " +
+      'answer, use web_search yourself, and web_extract to read a page you already have. The ' +
+      'researcher cannot see this conversation, so ask one ' +
+      'self-contained question with the context it needs: which place, product or business, ' +
+      'where the user is if that matters, and any link they shared. Ask separate questions as ' +
+      'separate calls in the same round. Treat its answer as sourced only where it gives a source.',
+    readsUntrusted: true,
+    inputSchema: z.object({
+      question: z
+        .string()
+        .describe(
+          'The full question in plain words, with the context the researcher needs, not search keywords.',
+        ),
+    }),
+    run: async ({ question }) => {
+      const primary = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'high' } as const
+      const fallback = { model: 'tencent/Hy4-flash', effort: 'max' } as const
+      const {
+        text,
+        usage: tokens,
+        fellBack,
+      } = await agentLoop({
+        messages: [{ role: 'user', content: question }],
+        system: researchPrompt,
+        tools: [tavilySearchTool(trustedUrls), tavilyExtractTool(trustedUrls)],
+        primary,
+        fallback,
+        systemSuffix: `The current date is ${dayjs().tz().format('YYYY-MM-DD')} and the user is in the United Kingdom. Answer in British English. The time is ${dayjs().tz().format('HH:mm')}`,
+      })
+
+      const answeredBy = fellBack ? fallback : primary
+      await usage
+        .create({
+          in_reply_to: null,
+          model: answeredBy.model,
+          effort: answeredBy.effort,
+          input_tokens: tokens.input_tokens,
+          output_tokens: tokens.output_tokens,
+          cache_read_input_tokens: tokens.cache_read_input_tokens,
+        })
+        .catch((err) => log.error({ err }, 'Research usage insert failed'))
+
+      if (!text) return 'Research failed: no answer returned.'
+      return text
+    }
   })
 }
