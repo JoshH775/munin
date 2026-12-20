@@ -21,6 +21,7 @@ export function assembleContext(p: {
   channel: ChannelInfo
   parent?: ChannelInfo | null
   ephemeral?: boolean
+  memoryIndex?: Record<string, { name: string; description: string }>
   memory: string
   transcript: OpenAI.ChatCompletionMessageParam[]
   now: Dayjs
@@ -33,6 +34,8 @@ export function assembleContext(p: {
       : `You are in #${p.channel.name} (id ${p.channel.id}).`,
     p.ephemeral &&
       "This channel is ephemeral: its messages are deleted at 4am each night, but what's said here still goes into your memory like any other channel's.",
+    p.memoryIndex &&
+      `<memory_index>\n${JSON.stringify(p.memoryIndex, null, 2)}\n</memory_index>`,
     p.memory.trim() && `<memory>\n${p.memory}\n</memory>`,
   ]
     .filter(Boolean)
