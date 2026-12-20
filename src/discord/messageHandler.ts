@@ -3,6 +3,7 @@ import {
   Message,
   ChannelType,
   type Channel,
+  type Guild,
   type OmitPartialGroupDMChannel,
 } from 'discord.js'
 import { verify, nameThread } from '../ai'
@@ -71,10 +72,11 @@ export async function messageHandler(
       log.info({ channelId, threadId: channel.id }, 'Opened thread')
     }
 
-    const [history, calls, memoryBlock, app] = await Promise.all([
+    const [history, calls, memoryBlock, memoryIndex, app] = await Promise.all([
       messages.listConversation({ channelId: channel.id }),
       toolLog.listReplayable(channel.id),
       memory.resolve(channel.id),
+      buildMemoryIndex(message.guild),
       appSettings.get(),
     ])
 
@@ -111,6 +113,7 @@ export async function messageHandler(
         channel,
         parent: channel.isThread() ? channel.parent : null,
         ephemeral: settings.ephemeral && !opensThread, // settings are the channel's, and a new thread starts non-ephemeral
+        memoryIndex,
         memory: memoryBlock,
         transcript,
         now: dayjs(message.createdAt),
@@ -200,6 +203,15 @@ export async function messageHandler(
   } catch (err) {
     log.error({ err, channelId, parentChannelId }, 'Failed to handle message')
   }
+}
+
+async function buildMemoryIndex(guild: Guild) {
+  const memoryIndex: Record<string, { name: string; description: string }> = {}
+  for (const { channel_id, description } of await memory.listDescriptions()) {
+    const channel = guild.channels.cache.get(channel_id)
+    if (channel) memoryIndex[channel_id] = { name: channel.name, description }
+  }
+  return memoryIndex
 }
 
 async function floatToTop(channel: Channel | null) {
