@@ -6,7 +6,7 @@ import * as usage from '../repositories/usage'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { client } from '.'
-import type { GuildTextBasedChannel } from 'discord.js'
+import { ChannelType, type GuildTextBasedChannel } from 'discord.js'
 import { snowflakeToDayjs } from '../discord/utils'
 import * as messages from '../repositories/messages'
 import * as memory from '../repositories/memory'
@@ -107,6 +107,25 @@ export async function encodeSemantic(opts: {
   }
 }
 
+async function updateTopic(
+  channel: GuildTextBasedChannel,
+  previousDescription: string | null,
+  description: string,
+) {
+  const topicChannel = channel.isThread() ? channel.parent : channel
+  if (topicChannel?.type !== ChannelType.GuildText) return
+
+  // a topic that isn't the last description was written by hand, so it stays
+  const isOurs = !topicChannel.topic || topicChannel.topic === previousDescription
+  if (!isOurs || topicChannel.topic === description) return
+
+  try {
+    await topicChannel.setTopic(description)
+  } catch (err) {
+    log.warn({ err, channelId: topicChannel.id }, 'Setting the channel topic failed')
+  }
+}
+
 const encoding = new Set<string>()
 
 export async function encodeChannel(channel: GuildTextBasedChannel) {
@@ -150,6 +169,10 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
     // the last message read, not now, so anything sent mid-encode stays for the next run
     await channelMeta.setEncodedUpTo(channel.id, newMessages.at(-1)!.sent_at)
     log.info({ channelId: channel.id, channelName: channel.name }, 'Channel encoded')
+    // last, since Discord allows two topic edits per channel every 10 minutes and a third waits
+    if (semantic) {
+      await updateTopic(channel, currentSemantic?.description ?? null, semantic.description)
+    }
   } finally {
     encoding.delete(channel.id)
   }

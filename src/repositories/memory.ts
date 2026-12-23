@@ -23,7 +23,7 @@ export async function get(channelId: string) {
   const memoryChannelId = (await channelMeta.getThreadOf(channelId)) ?? channelId
   return db
     .selectFrom('semantic_memory')
-    .select(['content', 'updated_at'])
+    .select(['content', 'description', 'updated_at'])
     .where('channel_id', '=', memoryChannelId)
     .executeTakeFirst()
 }
