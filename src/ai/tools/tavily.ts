@@ -37,13 +37,13 @@ export function tavilySearchTool(trustedUrls: Set<string>) {
     label: (n) => (n === 1 ? 'Searched the web' : `Ran ${n} web searches`),
     description:
       'Search the web for current or factual information. Returns the top results as title, URL, ' +
-      'and the passages of each page most relevant to the query. Reach for it when a question ' +
+      'and a short snippet of each page. Reach for it when a question ' +
       'turns on something you do not know or that may have changed.\n\n' +
       'How to search:\n' +
       "- Go to the source. For anything about a specific business, product, organisation or event (a menu item, a price, a fee, a rate, a date, a plan's limits), find that organisation's own page first: its website, menu, nutrition or price list, docs, or gov.uk and nhs.uk for public rules. Search for the organisation and the page (the brand plus nutrition, menu, prices or fees), not just the item, because item searches fill up with databases, listicles and other businesses' versions.\n" +
       '- Use the real name. People write brands casually or by nickname ("spoons" for Wetherspoon), so search the name the business itself uses, symbols included.\n' +
       '- Keep queries short, a few key words. Start broad, then narrow. Never rerun a query: change the wording, the name, or what you are looking for.\n' +
-      '- The passages are a starting point. When the answer matters, open the page with web_extract and read it before relying on it.\n' +
+      '- The snippets are a starting point. When the answer matters, open the page with web_extract and read it before relying on it.\n' +
       "- A figure for a similar product from somewhere else is not the answer. Only conclude something isn't published after you've looked for the organisation's own page under its real name.\n\n" +
       'Budget: at most 10 searches per turn. A simple fact usually takes 2 to 5.',
     inputSchema: z.object({
@@ -54,7 +54,7 @@ export function tavilySearchTool(trustedUrls: Set<string>) {
       try {
         const res = await tavilyFetch('search', {
           query,
-          search_depth: 'advanced',
+          search_depth: 'basic',
           max_results: 6,
           country: 'united kingdom',
         })
