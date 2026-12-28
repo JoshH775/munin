@@ -37,6 +37,14 @@ export interface AppSettings {
   id: Generated<boolean>;
 }
 
+export interface Attachments {
+  content_type: string;
+  id: string;
+  message_id: string;
+  name: string;
+  size: number;
+}
+
 export interface ChannelMeta {
   channel_id: string;
   created_at: Generated<import('dayjs').Dayjs>;
@@ -113,6 +121,7 @@ export interface Usage {
 export interface DB {
   _migrations: _Migrations;
   app_settings: AppSettings;
+  attachments: Attachments;
   channel_meta: ChannelMeta;
   global_memory: GlobalMemory;
   messages: Messages;
