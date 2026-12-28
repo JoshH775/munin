@@ -11,6 +11,7 @@ import { agentLoop } from '../ai/agentLoop'
 import { assembleContext } from '../ai/context'
 import { toChatTranscript } from '../ai/transcript'
 import { chatTools } from '../ai/tools'
+import * as attachments from '../repositories/attachments'
 import * as channelMeta from '../repositories/channelMeta'
 import * as memory from '../repositories/memory'
 import * as appSettings from '../repositories/appSettings'
@@ -72,7 +73,8 @@ export async function messageHandler(
       appSettings.get(),
     ])
 
-    const transcript = toChatTranscript(history, calls)
+    const files = await attachments.listForMessages(history.map((m) => m.id))
+    const transcript = toChatTranscript(history, calls, files)
     const trustedUrls = new Set<string>()
     for (const m of history) {
       if (m.user_id === process.env.DISCORD_BOT_ID) continue

@@ -1,7 +1,7 @@
 import type { Selectable } from 'kysely'
 import type { Dayjs } from 'dayjs'
 import type OpenAI from 'openai'
-import type { Messages, ToolLog } from '../db/types'
+import type { Attachments, Messages, ToolLog } from '../db/types'
 
 type Entry =
   | { type: 'message'; at: Dayjs; groupId: string; message: Selectable<Messages> }
@@ -11,9 +11,13 @@ type Entry =
 export function toChatTranscript(
   messages: Selectable<Messages>[],
   calls: Selectable<ToolLog>[],
+  attachments: Selectable<Attachments>[],
 ): OpenAI.ChatCompletionMessageParam[] {
 
-  const chat = messages.filter((m) => m.kind === 'chat' && m.content.trim())
+  const chat = messages.filter((m) => {
+    const hasFiles = attachments.some((a) => a.message_id === m.id)
+    return m.kind === 'chat' && (m.content.trim() || hasFiles)
+  })
   const entries = [
     ...chat.map((m): Entry => ({
       type: 'message',
@@ -39,10 +43,16 @@ export function toChatTranscript(
     const groupMessages = group.filter((e) => e.type === 'message').map((e) => e.message)
     const groupCalls = group.filter((e) => e.type === 'call').map((e) => e.call)
     // rejoins a reply splitForDiscord split
-    const content = groupMessages
+    const text = groupMessages
       .map((m) => m.content)
       .join('')
       .replaceAll('\u200B\n', '\n')
+    const files = attachments.filter((a) => groupMessages.some((m) => m.id === a.message_id))
+    const fileLines = files.map(
+      (f) =>
+        `[attachment: ${f.name} (${f.content_type}), messageId ${f.message_id}, attachmentId ${f.id}]`,
+    )
+    const content = [text, ...fileLines].filter(Boolean).join('\n')
 
     const isFromUser = groupMessages.some((m) => m.user_id !== process.env.DISCORD_BOT_ID)
     const isTextOnly = groupCalls.length === 0

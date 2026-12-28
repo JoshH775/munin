@@ -13,5 +13,10 @@ export async function createMany(attachments: Insertable<Attachments>[]): Promis
 
 export async function listForMessages(messageIds: string[]): Promise<Selectable<Attachments>[]> {
   if (messageIds.length === 0) return []
-  return db.selectFrom('attachments').selectAll().where('message_id', 'in', messageIds).execute()
+  return db
+    .selectFrom('attachments')
+    .selectAll()
+    .where('message_id', 'in', messageIds)
+    .orderBy('id', 'asc')
+    .execute()
 }
