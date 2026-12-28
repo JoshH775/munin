@@ -1,9 +1,8 @@
 import { Client, Events, GatewayIntentBits, Partials, type GuildTextBasedChannel } from 'discord.js'
 import * as messages from '../repositories/messages'
 import * as channelMeta from '../repositories/channelMeta'
-import { fetchAllMessages, getAllThreads } from './utils'
+import { fetchAllMessages, getAllThreads, saveMessage } from './utils'
 import { log } from '../logger'
-import { dayjs } from '../time'
 import { registerCommands } from './commands'
 import { interactionHandler } from './interactionHandler'
 import { messageHandler } from './messageHandler'
@@ -100,15 +99,8 @@ async function backfill(client: Client): Promise<void> {
     if (fetched.length === 0) return
     for (const message of fetched) {
       if (message.system) continue
-      const inserted = await messages.create({
-        channel_id: channel.id,
-        content: message.content,
-        user_name: message.member?.displayName ?? message.author.displayName,
-        user_id: message.author.id,
-        id: message.id,
-        sent_at: dayjs(message.createdAt),
-      })
-      if (inserted) messageCount++
+      const isNew = await saveMessage(message)
+      if (isNew) messageCount++
     }
   }
 

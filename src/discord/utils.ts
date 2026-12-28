@@ -13,6 +13,8 @@ import {
 } from 'discord.js'
 import type { Dayjs } from 'dayjs'
 import type { Tool } from '../ai/makeTool'
+import * as attachments from '../repositories/attachments'
+import * as messages from '../repositories/messages'
 import { dayjs } from '../time'
 
 export function splitForDiscord(text: string): string[] {
@@ -52,12 +54,39 @@ export async function postToolBreadcrumb({
   await channel.send(body).catch(() => {})
 }
 
+export async function saveMessage(message: Message): Promise<boolean> {
+  const isEmpty = !message.content.trim() && message.attachments.size === 0
+  if (isEmpty) return false // embeds and system events
+
+  const isStatusLine =
+    message.author.id === process.env.DISCORD_BOT_ID && message.content.startsWith('-# ')
+  const isNew = await messages.create({
+    id: message.id,
+    channel_id: message.channelId,
+    user_id: message.author.id,
+    user_name: message.member?.displayName ?? message.author.displayName,
+    content: message.content,
+    sent_at: dayjs(message.createdAt),
+    kind: isStatusLine ? 'tool' : 'chat',
+  })
+  await attachments.createMany(
+    message.attachments.map((a) => ({
+      id: a.id,
+      message_id: message.id,
+      name: a.name,
+      content_type: a.contentType ?? 'application/octet-stream',
+      size: a.size,
+    })),
+  )
+  return isNew
+}
+
 export async function fetchAllMessages(
   channel: Channel,
   after?: string | null,
 ): Promise<Message[]> {
   if (!channel.isTextBased()) return []
-  const messages: Message[] = []
+  const fetched: Message[] = []
 
   if (after) {
     let cursor = after
@@ -67,11 +96,11 @@ export async function fetchAllMessages(
         after: cursor,
       })
       if (batch.size === 0) break
-      batch.forEach((m) => messages.push(m))
+      batch.forEach((m) => fetched.push(m))
       cursor = batch.first()!.id // API returns newest-first, so first is the newest
       if (batch.size < 100) break
     }
-    return messages
+    return fetched
   }
 
   let before: string | undefined
@@ -81,11 +110,11 @@ export async function fetchAllMessages(
       before,
     })
     if (batch.size === 0) break
-    batch.forEach((m) => messages.push(m))
+    batch.forEach((m) => fetched.push(m))
     before = batch.last()!.id
     if (batch.size < 100) break
   }
-  return messages
+  return fetched
 }
 
 // Every human member of a guild. Needs the GuildMembers privileged intent.

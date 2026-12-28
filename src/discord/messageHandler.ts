@@ -19,7 +19,7 @@ import * as usage from '../repositories/usage'
 import * as toolLog from '../repositories/toolLog'
 import { findUrls } from '../urls'
 import { dayjs } from '../time'
-import { splitForDiscord, postToolBreadcrumb } from './utils'
+import { splitForDiscord, postToolBreadcrumb, saveMessage } from './utils'
 import { log } from '../logger'
 
 const fallback = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'max' } as const
@@ -37,15 +37,7 @@ export async function messageHandler(
       ...(parentChannelId ? [{ id: parentChannelId, threadOf: null }] : []),
       { id: channelId, threadOf: parentChannelId },
     ])
-    await messages.create({
-      channel_id: channelId,
-      content: message.content,
-      user_id: message.author.id,
-      user_name: message.member?.displayName ?? message.author.displayName,
-      id: message.id,
-      sent_at: dayjs(message.createdAt),
-      kind: own && message.content.startsWith('-# ') ? 'tool' : 'chat',
-    })
+    await saveMessage(message)
     const sidebarChannel = message.channel.isThread() ? message.channel.parent : message.channel
     floatToTop(sidebarChannel).catch((err) => log.error({ err, channelId }, 'Reorder failed'))
     if (own) return

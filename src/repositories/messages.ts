@@ -6,7 +6,6 @@ import * as channelMeta from './channelMeta'
 import type { Messages } from '../db/types'
 
 export async function create(message: Insertable<Messages>): Promise<boolean> {
-  if (!message.content.trim()) return false // skip contentless messages (images, embeds, system events)
   const result = await db
     .insertInto('messages')
     .values(message)
