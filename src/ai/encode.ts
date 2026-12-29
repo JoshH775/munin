@@ -37,7 +37,7 @@ export function toTranscript(messages: Selectable<Messages>[]): string {
     m.user_id === process.env.DISCORD_BOT_ID ? 'Munin' : m.user_name
   return (
     messages
-      // 'tool'/'thinking' are munin's status lines; contentless rows are attachments and embeds
+      // 'tool'/'thinking' are munin's status lines; contentless rows are photos without a caption
       .filter((m) => m.kind === 'chat' && m.content.trim())
       .map((m) => `[${m.sent_at.tz().format('YYYY-MM-DD HH:mm')}] ${speaker(m)}: ${m.content}`)
       .join('\n')
@@ -145,13 +145,13 @@ export async function encodeChannel(channel: GuildTextBasedChannel) {
     ])
 
     const newMessages = conversation.filter((m) => !encodedUpTo || m.sent_at.isAfter(encodedUpTo))
-    if (!newMessages.length) {
-      // the last message isn't chat (a pin, another bot, a deleted message), so move past it or the
-      // sweep picks this channel again every minute
+    const transcript = toTranscript(newMessages)
+    if (!transcript) {
+      // nothing to encode (a pin, a deleted message, a photo without a caption), so move past it or
+      // the sweep picks this channel again every minute
       await channelMeta.setEncodedUpTo(channel.id, lastMessageAt)
       return
     }
-    const transcript = toTranscript(newMessages)
 
     const semantic = await encodeSemantic({
       prompt: encodePrompt,
