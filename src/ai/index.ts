@@ -17,6 +17,10 @@ const verifierSystem = readFileSync(
   'utf8',
 ).trim()
 
+const viewImageSystem = readFileSync(
+  fileURLToPath(new URL('./viewImage.md', import.meta.url)),
+  'utf8',
+).trim()
 
 export { efforts, type Effort } from './efforts'
 
@@ -56,7 +60,10 @@ export async function verify(outcomes: ToolOutcome[], response: string): Promise
     const raw = res.choices[0].message.content ?? ''
     const parsed = VerifierSchema.safeParse(JSON.parse(raw))
     if (!parsed.success) {
-      log.warn({ raw: raw.slice(0, 300), ms: dayjs().diff(start) }, 'Verifier returned unexpected shape')
+      log.warn(
+        { raw: raw.slice(0, 300), ms: dayjs().diff(start) },
+        'Verifier returned unexpected shape',
+      )
       return true
     }
     const { passed, reason } = parsed.data
@@ -87,7 +94,27 @@ export async function nameThread(message: string): Promise<string> {
 
 export async function listModelIds(): Promise<string[]> {
   const res = await client.models.list()
-  return res.data
-    .filter((m: any) => m.metadata?.tags?.includes('chat'))
-    .map((m) => m.id)
+  return res.data.filter((m: any) => m.metadata?.tags?.includes('chat')).map((m) => m.id)
+}
+
+export async function viewImage(imageUrl: string, question: string): Promise<string> {
+  const res = await client.chat.completions.create({
+    model: 'tencent/Hy4-flash',
+    messages: [
+      { role: 'system', content: viewImageSystem },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: question },
+          { type: 'image_url', image_url: { url: imageUrl } },
+        ],
+      },
+    ],
+  })
+
+  const answer = res.choices[0].message.content
+  if (!answer) {
+    throw new Error('No answer came back about the image.')
+  }
+  return answer.trim()
 }

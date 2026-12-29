@@ -2,7 +2,9 @@ import { z } from 'zod'
 import { CategoryChannel, ChannelType, type Guild, TextChannel } from 'discord.js'
 import { makeTool } from '../makeTool'
 import { fetchNonBotUsers, getAllThreads } from '../../discord/utils'
+import * as messages from '../../repositories/messages'
 import { log } from '../../logger'
+import { viewImage } from '..'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -341,6 +343,42 @@ export function pinMessageTool(guild: Guild) {
       }
       await message.pin()
       return `Pinned message ${messageId} in <#${channelId}>.`
+    },
+  })
+}
+
+export function viewImageTool(guild: Guild) {
+  return makeTool({
+    name: 'view_image',
+    description: 'stub',
+    inputSchema: z.object({
+      messageId: z.string().describe('The id of the message containing the image.'),
+      attachmentId: z.string().describe('The id of the attachment to view.'),
+      question: z.string().describe('The question to answer about the image.'),
+    }),
+    label(n) {
+      return `Viewed ${plural(n, 'image')}`
+    },
+    readsUntrusted: true,
+    run: async ({ messageId, attachmentId, question }) => {
+      const channelId = await messages.getChannelId(messageId)
+      if (!channelId) {
+        throw new Error(`No channel found for message ${messageId}.`)
+      }
+      const channel = await guild.channels.fetch(channelId)
+      if (!channel || !channel.isTextBased()) {
+        throw new Error(
+          'No text channel or thread with that id. Call channel_tree for the list of ids.',
+        )
+      }
+
+      // forces discord to give us a new attachment url
+      const message = await channel.messages.fetch({ message: messageId, force: true })
+      const attachment = message.attachments.get(attachmentId)
+      if (!attachment) {
+        throw new Error(`No attachment found with id ${attachmentId} in message ${messageId}.`)
+      }
+      return await viewImage(attachment.url, question)
     },
   })
 }

@@ -13,6 +13,7 @@ import {
   postMessageTool,
   editMessageTool,
   pinMessageTool,
+  viewImageTool,
 } from './discord'
 import { searchMessagesTool, toolLogTool } from './history'
 import { platesTools } from './plates'
@@ -47,5 +48,6 @@ export function chatTools(p: {
     createChannelTool(p.guild),
     createThreadTool(p.guild),
     channelTreeTool(p.guild),
+    viewImageTool(p.guild)
   ]
 }
