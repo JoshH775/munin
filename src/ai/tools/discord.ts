@@ -347,10 +347,37 @@ export function pinMessageTool(guild: Guild) {
   })
 }
 
+async function fetchAttachment(guild: Guild, messageId: string, attachmentId: string) {
+  const channelId = await messages.getChannelId(messageId)
+  if (!channelId) {
+    throw new Error(`No channel found for message ${messageId}.`)
+  }
+  const channel = await guild.channels.fetch(channelId)
+  if (!channel || !channel.isTextBased()) {
+    throw new Error(
+      'No text channel or thread with that id. Call channel_tree for the list of ids.',
+    )
+  }
+
+  // forces discord to give us a new attachment url
+  const message = await channel.messages.fetch({ message: messageId, force: true })
+  const attachment = message.attachments.get(attachmentId)
+  if (!attachment) {
+    throw new Error(`No attachment found with id ${attachmentId} in message ${messageId}.`)
+  }
+  return attachment
+}
+
 export function viewImageTool(guild: Guild) {
   return makeTool({
     name: 'view_image',
-    description: 'stub',
+    description:
+      'Look at an image from the conversation. Its [attachment: ...] line tells you an image was ' +
+      'sent, not what is in it, so view it before saying anything about what it shows. The answer ' +
+      'comes from a model that sees only the image and your question, so ask one self-contained ' +
+      'question with the context it needs, and ask again if the answer leaves something out. Opens ' +
+      'jpg, png and webp. Text files open with read_file, and nothing opens other types yet, so tell ' +
+      'the user when one comes up.',
     inputSchema: z.object({
       messageId: z.string().describe('The id of the message containing the image.'),
       attachmentId: z.string().describe('The id of the attachment to view.'),
@@ -361,24 +388,46 @@ export function viewImageTool(guild: Guild) {
     },
     readsUntrusted: true,
     run: async ({ messageId, attachmentId, question }) => {
-      const channelId = await messages.getChannelId(messageId)
-      if (!channelId) {
-        throw new Error(`No channel found for message ${messageId}.`)
+      const attachment = await fetchAttachment(guild, messageId, attachmentId)
+      return await viewImage(attachment.url, question)
+    },
+  })
+}
+
+export function readFileTool(guild: Guild) {
+  return makeTool({
+    name: 'read_file',
+    description:
+      'Read a text file from the conversation, such as code, a CSV, or the message.txt Discord makes ' +
+      'from a long paste. Its [attachment: ...] line tells you a file was sent, not what is in it, so ' +
+      'read it before saying anything about what it holds. You get the text itself, up to the first ' +
+      '30,000 characters.',
+    inputSchema: z.object({
+      messageId: z.string().describe('The id of the message containing the file.'),
+      attachmentId: z.string().describe('The id of the attachment to read.'),
+    }),
+    label(n) {
+      return `Read ${plural(n, 'file')}`
+    },
+    readsUntrusted: true,
+    run: async ({ messageId, attachmentId }) => {
+      const attachment = await fetchAttachment(guild, messageId, attachmentId)
+      if (attachment.size > 10_000_000) {
+        throw new Error(`${attachment.name} is over 10MB, which is too big to read.`)
       }
-      const channel = await guild.channels.fetch(channelId)
-      if (!channel || !channel.isTextBased()) {
-        throw new Error(
-          'No text channel or thread with that id. Call channel_tree for the list of ids.',
-        )
+      const res = await fetch(attachment.url)
+      if (!res.ok) {
+        throw new Error(`Could not download ${attachment.name}: ${res.status}`)
       }
 
-      // forces discord to give us a new attachment url
-      const message = await channel.messages.fetch({ message: messageId, force: true })
-      const attachment = message.attachments.get(attachmentId)
-      if (!attachment) {
-        throw new Error(`No attachment found with id ${attachmentId} in message ${messageId}.`)
+      const text = await res.text()
+      const isBinary = text.includes('\0')
+      if (isBinary) {
+        throw new Error(`${attachment.name} is not a text file, so it can't be read.`)
       }
-      return await viewImage(attachment.url, question)
+      if (!text.trim()) return `${attachment.name} is empty.`
+      if (text.length <= 30000) return text
+      return `${text.slice(0, 30000)}\n\n[cut short: the file has ${text.length} characters]`
     },
   })
 }
