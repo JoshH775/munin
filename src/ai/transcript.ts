@@ -14,10 +14,7 @@ export function toChatTranscript(
   attachments: Selectable<Attachments>[],
 ): OpenAI.ChatCompletionMessageParam[] {
 
-  const chat = messages.filter((m) => {
-    const hasFiles = attachments.some((a) => a.message_id === m.id)
-    return m.kind === 'chat' && (m.content.trim() || hasFiles)
-  })
+  const chat = messages.filter((m) => m.kind === 'chat')
   const entries = [
     ...chat.map((m): Entry => ({
       type: 'message',

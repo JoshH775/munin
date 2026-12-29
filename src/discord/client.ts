@@ -34,7 +34,7 @@ export async function setupClient(): Promise<Client> {
   client.on(Events.MessageUpdate, async (old, updated) => {
     if (old.content !== null && old.content === updated.content) return // unfurl or pin, not an edit
     const message = updated.partial ? await updated.fetch().catch(() => null) : updated
-    if (!message?.content.trim()) return
+    if (!message) return
     log.info({ id: message.id }, 'Message edited')
     await messages.setContent(message.id, message.content)
   })
