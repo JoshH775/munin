@@ -48,6 +48,15 @@ export async function getLatest(
   return row ?? null
 }
 
+export async function getChannelId(id: string): Promise<string | null> {
+  const row = await db
+    .selectFrom('messages')
+    .select('channel_id')
+    .where('id', '=', id)
+    .executeTakeFirst()
+  return row?.channel_id ?? null
+}
+
 // A thread started from a message shares that message's id, so the message opens its conversation.
 export async function listConversation({
   channelId,
