@@ -11,6 +11,11 @@ export async function createMany(attachments: Insertable<Attachments>[]): Promis
     .execute()
 }
 
+export async function deleteMany(ids: string[]): Promise<void> {
+  if (ids.length === 0) return
+  await db.deleteFrom('attachments').where('id', 'in', ids).execute()
+}
+
 export async function listForMessages(messageIds: string[]): Promise<Selectable<Attachments>[]> {
   if (messageIds.length === 0) return []
   return db

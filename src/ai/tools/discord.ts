@@ -384,7 +384,7 @@ export function viewImageTool(guild: Guild) {
       question: z.string().describe('The question to answer about the image.'),
     }),
     label(n) {
-      return `Viewed ${plural(n, 'image')}`
+      return n === 1 ? 'Looked at an image' : `Asked ${n} questions about images`
     },
     readsUntrusted: true,
     run: async ({ messageId, attachmentId, question }) => {

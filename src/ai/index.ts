@@ -99,9 +99,8 @@ export async function listModelIds(): Promise<string[]> {
 
 export async function viewImage(imageUrl: string, question: string): Promise<string> {
   const res = await client.chat.completions.create({
-    model: 'tencent/Hy4-flash',
-    // with no effort set it doesn't reason, and states things that aren't in the image
-    reasoning_effort: 'high',
+    model: 'moonshotai/Kimi-K3.1-Pro',
+    reasoning_effort: 'medium',
     messages: [
       { role: 'system', content: viewImageSystem },
       {
