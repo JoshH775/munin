@@ -1,4 +1,5 @@
 import { Client, Events, GatewayIntentBits, Partials, type GuildTextBasedChannel } from 'discord.js'
+import * as attachments from '../repositories/attachments'
 import * as messages from '../repositories/messages'
 import * as channelMeta from '../repositories/channelMeta'
 import { fetchAllMessages, getAllThreads, saveMessage } from './utils'
@@ -32,11 +33,19 @@ export async function setupClient(): Promise<Client> {
   })
 
   client.on(Events.MessageUpdate, async (old, updated) => {
-    if (old.content !== null && old.content === updated.content) return // unfurl or pin, not an edit
+    const isUnfurlOrPin =
+      old.content !== null &&
+      old.content === updated.content &&
+      old.attachments.size === updated.attachments.size
+    if (isUnfurlOrPin) return
     const message = updated.partial ? await updated.fetch().catch(() => null) : updated
     if (!message) return
     log.info({ id: message.id }, 'Message edited')
     await messages.setContent(message.id, message.content)
+
+    const stored = await attachments.listForMessages([message.id])
+    const removed = stored.filter((a) => !message.attachments.has(a.id))
+    await attachments.deleteMany(removed.map((a) => a.id))
   })
 
   client.on(Events.MessageDelete, (message) => {
