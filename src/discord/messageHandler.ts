@@ -23,7 +23,7 @@ import { dayjs } from '../time'
 import { splitForDiscord, postToolBreadcrumb, saveMessage } from './utils'
 import { log } from '../logger'
 
-const fallback = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'max' } as const
+const fallback = { model: 'deepseek-ai/DeepSeek-V4.1-Flash-1214', effort: 'max' } as const
 
 export async function messageHandler(
   message: OmitPartialGroupDMChannel<Message<boolean>>,

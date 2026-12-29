@@ -25,7 +25,7 @@ const config = new SlashCommandBuilder()
       // chat models compared in evals/reports
       .addChoices(
         ...[
-          'tencent/Hy4-flash',
+          'tencent/Hy4.1-flash',
           'tencent/Hy4',
           'deepseek-ai/DeepSeek-V4.1-Flash',
           'zai-org/GLM-5.3',

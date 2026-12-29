@@ -167,7 +167,7 @@ export function researchTool(trustedUrls: Set<string>) {
     }),
     run: async ({ question }) => {
       const primary = { model: 'deepseek-ai/DeepSeek-V4.1-Flash', effort: 'high' } as const
-      const fallback = { model: 'tencent/Hy4-flash', effort: 'max' } as const
+      const fallback = { model: 'tencent/Hy4.1-flash', effort: 'max' } as const
       const start = dayjs()
       let webCalls = 0
       log.info({ question: question.slice(0, 140) }, 'Research started')
